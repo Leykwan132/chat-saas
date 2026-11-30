@@ -5,6 +5,7 @@ import {
 import { InboxChatAiControl } from "./inbox/InboxChatAiControl";
 import type { InboxHandling } from "../../shared/inboxHandling";
 import { InboxHandlingBadge } from "@/components/inbox/InboxHandlingBadge";
+import { ConversationAiExclusionMenuItem } from "./inbox/ConversationAiExclusionMenuItem";
 import { ChatRowTags } from "./ChatRowTags";
 import {
   Pin,
@@ -19,6 +20,7 @@ import { SiInstagram, SiMessenger, SiWhatsapp } from "react-icons/si";
 import {
   ContextMenu,
   ContextMenuContent,
+  ContextMenuGroup,
   ContextMenuItem,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
@@ -54,6 +56,7 @@ export type Chat = {
   lastReplyAuthor?: InboxReplyAuthor | null;
   handling?: InboxHandling;
   aiControlAvailable?: boolean;
+  excludeFromAiReplies?: boolean;
   aiResumeAt?: number | null;
   aiResumeStartedAt?: number | null;
 };
@@ -138,7 +141,6 @@ export function ChatRow({
             !isSelected && (e.currentTarget.style.background = "transparent")
           }
         >
-          {/* Content */}
           <div style={{ flex: 1, minWidth: 0 }}>
             <div
               style={{
@@ -245,23 +247,29 @@ export function ChatRow({
         </div>
       </ContextMenuTrigger>
       <ContextMenuContent>
-        <ContextMenuItem
-          onClick={() => onTogglePin(chat.id)}
-          style={{ display: "flex", alignItems: "center", gap: "8px" }}
-        >
-          {isPinned ? <PinOff size={14} /> : <Pin size={14} />}
-          {isPinned ? "Unpin" : "Pin"}
-        </ContextMenuItem>
-        {onDelete ? (
+        <ContextMenuGroup>
           <ContextMenuItem
-            variant="destructive"
-            onClick={() => onDelete(chat.id)}
+            onClick={() => onTogglePin(chat.id)}
             style={{ display: "flex", alignItems: "center", gap: "8px" }}
           >
-            <Trash2 size={14} />
-            Delete
+            {isPinned ? <PinOff size={14} /> : <Pin size={14} />}
+            {isPinned ? "Unpin" : "Pin"}
           </ContextMenuItem>
-        ) : null}
+          <ConversationAiExclusionMenuItem
+            conversationId={chat.id}
+            excluded={chat.excludeFromAiReplies}
+          />
+          {onDelete ? (
+            <ContextMenuItem
+              variant="destructive"
+              onClick={() => onDelete(chat.id)}
+              style={{ display: "flex", alignItems: "center", gap: "8px" }}
+            >
+              <Trash2 size={14} />
+              Delete
+            </ContextMenuItem>
+          ) : null}
+        </ContextMenuGroup>
       </ContextMenuContent>
     </ContextMenu>
   );

@@ -1,35 +1,35 @@
-import { useEffect, useState } from 'react';
-import { useAuth } from '@/partnerAuth/AppAuthProvider';
-import { useMutation, useQuery } from 'convex/react';
-import { Plus } from 'lucide-react';
-import { Navigate, Outlet, useNavigate, useSearchParams } from 'react-router';
-import { toast } from 'sonner';
-import { api } from '../../convex/_generated/api';
-import type { Doc, Id } from '../../convex/_generated/dataModel';
-import { AgentsSidebar } from '@/components/workspace/AgentsSidebar';
+import { useEffect, useState } from "react";
+import { useAuth } from "@/partnerAuth/AppAuthProvider";
+import { useMutation, useQuery } from "convex/react";
+import { Plus } from "lucide-react";
+import { Navigate, Outlet, useNavigate, useSearchParams } from "react-router";
+import { toast } from "sonner";
+import { api } from "../../convex/_generated/api";
+import type { Doc, Id } from "../../convex/_generated/dataModel";
+import { AgentsSidebar } from "@/components/workspace/AgentsSidebar";
 import {
   AgentCard,
   AgentCardSkeleton,
   CreateAgentCard,
-} from '@/components/workspace/AgentCards';
-import { AgentCreationPermissionEmptyState } from '@/components/workspace/AgentCreationPermissionEmptyState';
-import { ModeToggle } from '@/components/mode-toggle';
-import { RequireOrganization } from '@/components/RequireOrganization';
-import { TeamSwitcher } from '@/components/TeamSwitcher';
-import { SupportHoverCard } from '@/components/SupportHoverCard';
-import { WhatsNewDialog } from '@/components/WhatsNewDialog';
-import { useUpgradeModal } from '@/components/upgradeModalContext';
-import { UserProfileButton } from '@/components/UserProfileButton';
-import { Button } from '@/components/ui/button';
+} from "@/components/workspace/AgentCards";
+import { AgentCreationPermissionEmptyState } from "@/components/workspace/AgentCreationPermissionEmptyState";
+import { ModeToggle } from "@/components/mode-toggle";
+import { RequireOrganization } from "@/components/RequireOrganization";
+import { TeamSwitcher } from "@/components/TeamSwitcher";
+import { WhatsNewDialog } from "@/components/WhatsNewDialog";
+import { useUpgradeModal } from "@/components/upgradeModalContext";
+import { UserProfileButton } from "@/components/UserProfileButton";
+import { Button } from "@/components/ui/button";
+import { Breadcrumb, BreadcrumbList } from "@/components/ui/breadcrumb";
 import {
-  Breadcrumb,
-  BreadcrumbList,
-} from '@/components/ui/breadcrumb';
-import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
-import { Spinner } from '@/components/ui/spinner';
-import { useActiveTeam } from '@/hooks/useActiveTeam';
-import { usePermissions } from '@/hooks/usePermissions';
-import { Permission } from '../../shared/permissions';
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+import { Spinner } from "@/components/ui/spinner";
+import { useActiveTeam } from "@/hooks/useActiveTeam";
+import { usePermissions } from "@/hooks/usePermissions";
+import { Permission } from "../../shared/permissions";
 
 function WorkspaceShell() {
   return (
@@ -37,7 +37,10 @@ function WorkspaceShell() {
       <AgentsSidebar />
       <SidebarInset>
         <header className="flex h-14 items-center gap-2 px-4 sticky top-0 z-10 bg-background border-b border-border/50">
-          <SidebarTrigger className="-ml-1 md:hidden" aria-label="Open navigation" />
+          <SidebarTrigger
+            className="-ml-1 md:hidden"
+            aria-label="Open navigation"
+          />
           <Breadcrumb>
             <BreadcrumbList>
               <TeamSwitcher settingsPath="/workspace/settings" />
@@ -46,7 +49,6 @@ function WorkspaceShell() {
           <div className="ml-auto flex items-center gap-3">
             <div className="hidden items-center gap-1 md:flex">
               <WhatsNewDialog />
-              <SupportHoverCard />
               <ModeToggle />
             </div>
             <UserProfileButton settingsPath="/workspace/settings" />
@@ -72,7 +74,7 @@ export function AgentsIndex() {
   const { activeTeam } = useActiveTeam();
   const { openUpgradeModal } = useUpgradeModal();
 
-  const [deletingId, setDeletingId] = useState<Id<'agents'> | null>(null);
+  const [deletingId, setDeletingId] = useState<Id<"agents"> | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const handleNewAgent = () => {
@@ -83,17 +85,17 @@ export function AgentsIndex() {
       return;
     }
 
-    navigate('/create-agent');
+    navigate("/create-agent");
   };
 
-  const handleDelete = async (agentId: Id<'agents'>, agentName: string) => {
+  const handleDelete = async (agentId: Id<"agents">, agentName: string) => {
     setDeletingId(agentId);
     setError(null);
     try {
       await removeAgent({ agentId });
       toast.success(`"${agentName}" deleted successfully`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to delete agent');
+      setError(err instanceof Error ? err.message : "Unable to delete agent");
     } finally {
       setDeletingId(null);
     }
@@ -106,7 +108,7 @@ export function AgentsIndex() {
           <div className="h-9 w-48 rounded bg-muted/40 animate-pulse" />
         ) : (
           <h1 className="m-0 font-title text-3xl font-normal tracking-tight">
-            {activeTeam.type === 'personal' ? 'Personal' : activeTeam.name}
+            {activeTeam.type === "personal" ? "Personal" : activeTeam.name}
           </h1>
         )}
         {can(Permission.AGENTS_CREATE) && (
@@ -139,7 +141,7 @@ export function AgentsIndex() {
         )
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {agents.map((agent: Doc<'agents'>) => (
+          {agents.map((agent: Doc<"agents">) => (
             <AgentCard
               key={agent._id}
               agent={agent}
@@ -162,8 +164,8 @@ export default function WorkspacePage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
-    if (searchParams.get('success') === 'true') {
-      toast.success('Payment successful. Your plan is being updated.');
+    if (searchParams.get("success") === "true") {
+      toast.success("Payment successful. Your plan is being updated.");
       setSearchParams({}, { replace: true });
     }
   }, [searchParams, setSearchParams]);

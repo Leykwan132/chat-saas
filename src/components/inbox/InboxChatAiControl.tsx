@@ -22,6 +22,7 @@ export function InboxChatAiControl({
     id: Id<"conversations">;
     handling?: InboxHandling;
     aiControlAvailable?: boolean;
+    excludeFromAiReplies?: boolean;
     aiResumeAt?: number | null;
     aiResumeStartedAt?: number | null;
   };
@@ -33,6 +34,7 @@ export function InboxChatAiControl({
   const available =
     chat.aiControlAvailable === true && can(Permission.CHATS_ASSIGN);
   const label = active ? "Pause AI replies" : "Resume AI replies";
+  if (chat.excludeFromAiReplies) return null;
   return (
     <div
       className="contents"
