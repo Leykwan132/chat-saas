@@ -22,6 +22,7 @@ type SearchRow = {
   lastReplyAuthor?: InboxReplyAuthor | null;
   handling?: InboxHandling;
   aiControlAvailable?: boolean;
+  excludeFromAiReplies?: boolean;
   aiResumeAt?: number | null;
   aiResumeStartedAt?: number | null;
   lastMessageAt: number;
@@ -113,6 +114,7 @@ function ResultRow({
             id: row.conversationId,
             handling: row.handling,
             aiControlAvailable: row.aiControlAvailable,
+            excludeFromAiReplies: row.excludeFromAiReplies,
             aiResumeAt: row.aiResumeAt,
             aiResumeStartedAt: row.aiResumeStartedAt,
           }}

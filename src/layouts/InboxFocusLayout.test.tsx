@@ -38,11 +38,11 @@ beforeEach(() => {
   });
 });
 
-test("renders a focused inbox shell with sharing and no dashboard navigation", () => {
+test("renders a focused inbox shell without a copy button or dashboard navigation", () => {
   const markup = renderToStaticMarkup(<InboxFocusLayout />);
   expect(markup).toContain("Support inbox");
   expect(markup).toContain("Customer conversations");
-  expect(markup).toContain("Copy inbox link");
+  expect(markup).not.toContain("Copy inbox link");
   expect(markup).toContain("Account menu");
   expect(markup).toContain('src="/icon.svg"');
   for (const text of [
@@ -70,4 +70,10 @@ test("uses the same partner logo as the full app", () => {
   const markup = renderToStaticMarkup(<InboxFocusLayout />);
   expect(markup).toContain('src="https://brand.example/logo.svg"');
   expect(markup).not.toContain('src="/icon.svg"');
+});
+
+test("exposes theme and notification controls directly in focus mode", () => {
+  const markup = renderToStaticMarkup(<InboxFocusLayout />);
+  expect(markup).toContain('aria-label="Notifications"');
+  expect(markup).toContain("Toggle theme");
 });

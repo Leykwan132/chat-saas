@@ -1,11 +1,15 @@
-import { useCallback, useState } from 'react';
-import { useNavigate } from 'react-router';
-import { useAuth } from '@/partnerAuth/AppAuthProvider';
-import { useQuery } from 'convex/react';
-import { LogOut, Settings } from 'lucide-react';
-import { Spinner } from '@/components/ui/spinner';
-import { Badge } from '@/components/ui/badge';
-import { TeamsAccountSubmenu, accountMenuProfileRowClassName } from '@/components/TeamsAccountSubmenu';
+import { SupportSubmenu } from "./SupportSubmenu";
+import { useCallback, useState } from "react";
+import { useNavigate } from "react-router";
+import { useAuth } from "@/partnerAuth/AppAuthProvider";
+import { useQuery } from "convex/react";
+import { LogOut, Settings } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
+import { Badge } from "@/components/ui/badge";
+import {
+  TeamsAccountSubmenu,
+  accountMenuProfileRowClassName,
+} from "@/components/TeamsAccountSubmenu";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,23 +17,26 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { api } from '../../convex/_generated/api';
-import { PLAN_CATALOG, type PlanKey } from '../../shared/planCatalog';
+} from "@/components/ui/dropdown-menu";
+import { api } from "../../convex/_generated/api";
+import { PLAN_CATALOG, type PlanKey } from "../../shared/planCatalog";
 
-const accountMenuAvatarClassName = 'size-10 shrink-0 rounded-full object-cover';
+const accountMenuAvatarClassName = "size-10 shrink-0 rounded-full object-cover";
 
 export function UserProfileButton({ settingsPath }: { settingsPath: string }) {
   const { user, signOut, isLoading: isAuthLoading } = useAuth();
   const navigate = useNavigate();
   const [isSigningOut, setIsSigningOut] = useState(false);
-  const currentUser = useQuery(api.users.currentUser, isAuthLoading ? 'skip' : {});
+  const currentUser = useQuery(
+    api.users.currentUser,
+    isAuthLoading ? "skip" : {},
+  );
 
-  const email = user?.email ?? 'Account';
+  const email = user?.email ?? "Account";
   const displayName =
-    [user?.firstName, user?.lastName].filter(Boolean).join(' ') ||
+    [user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
     user?.email ||
-    'Account';
+    "Account";
   const planLabel =
     currentUser?.plan != null
       ? PLAN_CATALOG[currentUser.plan as PlanKey]?.name
@@ -47,11 +54,11 @@ export function UserProfileButton({ settingsPath }: { settingsPath: string }) {
         });
         if (
           result !== undefined &&
-          typeof (result as Promise<void>).then === 'function'
+          typeof (result as Promise<void>).then === "function"
         ) {
           await (result as Promise<void>);
         }
-        window.location.replace('/');
+        window.location.replace("/");
       } catch {
         setIsSigningOut(false);
       }
@@ -100,7 +107,9 @@ export function UserProfileButton({ settingsPath }: { settingsPath: string }) {
             )}
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 items-center gap-2">
-                <div className="truncate text-sm font-semibold text-foreground">{displayName}</div>
+                <div className="truncate text-sm font-semibold text-foreground">
+                  {displayName}
+                </div>
                 {planLabel ? (
                   <Badge
                     variant="secondary"
@@ -110,7 +119,9 @@ export function UserProfileButton({ settingsPath }: { settingsPath: string }) {
                   </Badge>
                 ) : null}
               </div>
-              <div className="truncate text-xs text-muted-foreground">{email}</div>
+              <div className="truncate text-xs text-muted-foreground">
+                {email}
+              </div>
             </div>
           </div>
 
@@ -123,6 +134,7 @@ export function UserProfileButton({ settingsPath }: { settingsPath: string }) {
 
           <DropdownMenuSeparator className="my-2" />
 
+          <SupportSubmenu disabled={isSigningOut} />
           <DropdownMenuItem
             disabled={isSigningOut}
             onSelect={() => navigate(settingsPath)}
@@ -163,9 +175,9 @@ function getInitials(
   lastName: string | null | undefined,
   email: string | null | undefined,
 ) {
-  const first = (firstName ?? '').trim().charAt(0);
-  const last = (lastName ?? '').trim().charAt(0);
+  const first = (firstName ?? "").trim().charAt(0);
+  const last = (lastName ?? "").trim().charAt(0);
   const initials = `${first}${last}`.toUpperCase();
   if (initials) return initials;
-  return (email ?? '').trim().charAt(0).toUpperCase() || '•';
+  return (email ?? "").trim().charAt(0).toUpperCase() || "•";
 }

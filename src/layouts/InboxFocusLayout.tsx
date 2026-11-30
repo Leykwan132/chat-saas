@@ -1,3 +1,6 @@
+import { SupportSubmenu } from "@/components/SupportSubmenu";
+import { ModeToggle } from "@/components/mode-toggle";
+import { NotificationButton } from "@/components/notifications/NotificationButton";
 import { HostBrandMark } from "@/components/HostBrandMark";
 import { useHostBrand } from "@/hooks/useHostBranding";
 import {
@@ -11,8 +14,7 @@ import { useEffect, useState } from "react";
 import { InboxFocusSettings } from "@/components/inbox/InboxFocusSettings";
 import { Outlet, useLocation, useNavigate, useParams } from "react-router";
 import { useQuery } from "convex/react";
-import { ChevronDown, Copy, LogOut, Settings, UserRound } from "lucide-react";
-import { toast } from "sonner";
+import { ChevronDown, LogOut, Settings, UserRound } from "lucide-react";
 import { useAuth } from "@/partnerAuth/AppAuthProvider";
 import { RequireOrganization } from "@/components/RequireOrganization";
 import { Button } from "@/components/ui/button";
@@ -21,7 +23,6 @@ import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import {
   INBOX_FOCUS_RETURN_KEY,
-  inboxFocusPath,
   validInboxFocusReturnPath,
 } from "@/lib/inboxFocusPath";
 
@@ -51,19 +52,6 @@ function FocusedInbox() {
   useEffect(() => {
     if (agent !== undefined) sessionStorage.removeItem(INBOX_FOCUS_RETURN_KEY);
   }, [agent]);
-  const copyLink = async () => {
-    if (!agentId) return;
-    try {
-      await navigator.clipboard.writeText(
-        window.location.origin + inboxFocusPath(agentId),
-      );
-      toast.success("Inbox link copied");
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Could not copy inbox link",
-      );
-    }
-  };
   if (!agentId || agent === null) {
     return (
       <InboxFocusUnavailable
@@ -85,15 +73,8 @@ function FocusedInbox() {
         <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
           {agent.name}
         </span>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={() => void copyLink()}
-          className="size-11 md:size-8"
-          aria-label="Copy inbox link"
-        >
-          <Copy className="size-4" />
-        </Button>
+        <ModeToggle />
+        <NotificationButton agentId={agent._id} />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -107,6 +88,7 @@ function FocusedInbox() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
+            <SupportSubmenu />
             <DropdownMenuItem
               className="min-h-11 md:min-h-0"
               onSelect={() => setSettingsOpen(true)}

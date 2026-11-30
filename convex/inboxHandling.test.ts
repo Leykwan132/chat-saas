@@ -68,3 +68,21 @@ test("respects AI audience eligibility rather than the enabled flag alone", asyn
   );
   expect(await firstHandling(f)).toBe("human");
 });
+
+test("returns live AI exclusion state in inbox summaries", async () => {
+  const f = await manualEscalationFixture();
+  const summaries = () =>
+    f.authed.query(api.conversations.listInboxSummariesForCurrentOrg, {
+      agentId: f.agentId,
+      paginationOpts: { cursor: null, numItems: 10 },
+    });
+  expect((await summaries()).page[0]?.excludeFromAiReplies).toBe(false);
+  await f.t.run((ctx) =>
+    ctx.db.patch(f.conversationId, { excludeFromAiReplies: true }),
+  );
+  expect((await summaries()).page[0]?.excludeFromAiReplies).toBe(true);
+  await f.t.run((ctx) =>
+    ctx.db.patch(f.conversationId, { excludeFromAiReplies: false }),
+  );
+  expect((await summaries()).page[0]?.excludeFromAiReplies).toBe(false);
+});

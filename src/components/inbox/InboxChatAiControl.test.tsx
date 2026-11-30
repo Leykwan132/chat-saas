@@ -67,3 +67,21 @@ test("active and paused controls describe the opposite action", () => {
   );
   expect(unavailable).toContain('disabled=""');
 });
+
+test("excluded chats show no AI control or resume countdown", () => {
+  const markup = renderToStaticMarkup(
+    <TooltipProvider>
+      <InboxChatAiControl
+        chat={{
+          id: "chat" as Id<"conversations">,
+          handling: "human",
+          aiControlAvailable: false,
+          excludeFromAiReplies: true,
+          aiResumeAt: Date.now() + 300_000,
+          aiResumeStartedAt: Date.now(),
+        }}
+      />
+    </TooltipProvider>,
+  );
+  expect(markup).toBe("");
+});

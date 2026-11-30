@@ -723,6 +723,7 @@ export default function ChatsPage({
       lastReplyAuthor: conv.lastReplyAuthor,
       handling: conv.handling,
       aiControlAvailable: conv.aiControlAvailable,
+      excludeFromAiReplies: conv.excludeFromAiReplies,
       aiResumeAt: conv.aiResumeAt,
       aiResumeStartedAt: conv.aiResumeStartedAt,
       platform: conv.service as ConversationPlatform,
