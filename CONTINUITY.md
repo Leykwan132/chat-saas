@@ -8,7 +8,7 @@
 - 2026-12-01 [TOOL] Prod log investigation: unauthenticated agents/team/interface queries at 01:31:30.796Z followed partner sign-in and recovered immediately. Successful test at 01:31:48.686Z preceded authenticated cooldown rejections at 01:31:53.819Z and 01:31:57.995Z. Cooldown did not log the user out. Logs `.context/push-auth-prod-logs.jsonl`.
 - 2026-12-01 [TOOL] Previous PR #236 is merged. Current branch is `Leykwan132/sidebar-exclude-ai-reply-v1` at origin/main; cooldown fix is ready for PR. Local Vite uses original http://localhost:5173/; gitignored env points at dev `outstanding-rabbit-215`. Production unchanged.
 - 2026-11-30 [CODE] Earlier merged scope: chat Exclude/Include below Pin; hidden AI controls for excluded chats; dashboard/focus notification settings; help in account submenu; no focus copy button; sample notifications removed. A live notification feed is not implemented.
-- 2026-12-01 [TOOL] Next: finish review, commit/push and open the cooldown PR. Open questions: none. Browser automation unavailable.
+- 2026-12-01 [TOOL] PR #237 opened: https://github.com/Leykwan132/chat-saas/pull/237; implementation commit `3997983e`. Review found no functional issues. Next: PR review/merge. Open questions: none. Browser automation unavailable.
 
 # Decisions
 
