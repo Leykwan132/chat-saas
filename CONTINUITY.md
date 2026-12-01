@@ -2,13 +2,13 @@
 
 # Snapshot
 
-- 2026-11-30 [USER] Goal: remove sample notifications and create one PR for the inbox/sidebar and header changes on the current branch, targeting main.
-- 2026-11-30 [CODE] Chat menu includes Exclude/Include AI replies below Pin using existing permissions/mutation. Excluded chats show no AI control/countdown in inbox/search.
-- 2026-11-30 [CODE] Dashboard/focus headers expose notification settings; focus has theme toggle and no copy-link button. Help is above Settings in the account submenu, replacing the header help control.
-- 2026-11-30 [CODE] Removed sample notification component, preview-only positioning/styling and local environment switch. Bell opens existing push settings; a live notification feed is not implemented. Earlier mockups remain only as gitignored artifacts.
-- 2026-11-30 [TOOL] Local app runs on original port http://localhost:5173/ (exec session 95488). `.env.local` is gitignored. Dev backend `kwan-kwan:chat-saas:outstanding-rabbit-215` was synced; production unchanged.
-- 2026-11-30 [TOOL] Now: scoped formatting and diff checks passed; review found no functional issues and one stale test reference, now fixed. Focused suites: 22 tests passed; Docs: 63 passed. Full run had 760 passing suites and 10 failures: support reference fixed, Telegram rerun passes with APP_BASE_URL, remaining eight failures reproduced on unchanged main. PR #236 created: https://github.com/Leykwan132/chat-saas/pull/236, commit `cfc0801b`, branch `Leykwan132/sidebar-exclude-ai-reply`. Next: PR review. Open questions: none. Unreleased; production availability UNCONFIRMED, no changelog entry.
-- 2026-11-30 [TOOL] Browser automation unavailable (browser access host unavailable). Prior workspace snapshot is at `.context/prior-continuity-snapshot.md`; existing decisions below remain applicable.
+- 2026-12-01 [USER] Goal: create a PR for graceful handling of the push-test 15-second cooldown; user believes the cooldown was the reported partner issue. Auth handover investigation is separate and no auth changes are requested.
+- 2026-12-01 [CODE] Test mutation returns `{ status: "queued" | "cooldown", retryAt }` instead of throwing for cooldown. Owned-device settings expose retry time; shared test button disables with a countdown, survives reopen through server state, and reports a stale/racing cooldown informationally. Auth/device authorization failures remain enforced.
+- 2026-12-01 [TOOL] Regression failed on old return value, then 7 focused suites / 23 tests passed; scoped Node22 Prettier write/check and diff check passed. Checks cover cooldown, no duplicate queue, expiry boundary and preserved auth. Development sync completed against outstanding-rabbit-215; production availability UNCONFIRMED, no changelog entry.
+- 2026-12-01 [TOOL] Prod log investigation: unauthenticated agents/team/interface queries at 01:31:30.796Z followed partner sign-in and recovered immediately. Successful test at 01:31:48.686Z preceded authenticated cooldown rejections at 01:31:53.819Z and 01:31:57.995Z. Cooldown did not log the user out. Logs `.context/push-auth-prod-logs.jsonl`.
+- 2026-12-01 [TOOL] Previous PR #236 is merged. Current branch is `Leykwan132/sidebar-exclude-ai-reply-v1` at origin/main; cooldown fix is ready for PR. Local Vite uses original http://localhost:5173/; gitignored env points at dev `outstanding-rabbit-215`. Production unchanged.
+- 2026-11-30 [CODE] Earlier merged scope: chat Exclude/Include below Pin; hidden AI controls for excluded chats; dashboard/focus notification settings; help in account submenu; no focus copy button; sample notifications removed. A live notification feed is not implemented.
+- 2026-12-01 [TOOL] Next: finish review, commit/push and open the cooldown PR. Open questions: none. Browser automation unavailable.
 
 # Decisions
 
@@ -88,6 +88,7 @@
 
 # Receipts
 
+- 2026-12-01 [TOOL] Cooldown PR validation: Node22 scoped Prettier write/check, diff check and 7 focused suites / 23 tests passed. Tests cover normal cooldown response, no duplicate queue, countdown/busy states, exact expiry boundary and preserved authentication. Dev backend synced; no production changelog entry because production availability is UNCONFIRMED.
 - 2026-11-30 [TOOL] PR checks: Node22, scoped format/check and diff check passed. 7 focused suites / 22 tests passed; Docs 63 passed. Full npm test: 760 suites / 2,704 tests passed, 10 failures. Fixed stale docsLinks support reference; Telegram passes with APP_BASE_URL=https://chat.example.com. Other 8 failures reproduced on unchanged HEAD/main in temporary baseline snapshot. Logs: `.context/pr-{validation,focused-validation,baseline-validation,docs-validation,telegram-validation}.log`. Review found no functional bugs.
 - 2026-11-30 [TOOL] Help-menu placement regression failed before change, then support/focus suites passed (7 tests). Scoped Prettier write/check and diff check passed; localhost:5173 returns HTTP 200. Unreleased, no changelog entry.
 - 2026-11-30 [TOOL] Convex dev functions ready at 10:59:29; Vite port 55010 returned HTTP 200. Read only browser-public environment values into local config; no credentials printed.
@@ -107,4 +108,3 @@
 - 2026-09-30 [TOOL] Historical assistant-context regression passed; Convex code generation and the full supported Vitest suite completed successfully. Unshipped.
 - 2026-09-30 [TOOL] Agent raw request/response logging regression passed; Convex code generation and the full supported Vitest suite completed successfully. Unshipped.
 - 2026-09-30 [TOOL] Batch fixture isolation regression and both affected batch suites passed (6 tests). `convex deploy --dry-run --typecheck disable` completed without the Node API bundling error, and the full supported Vitest suite completed successfully. Unshipped.
-- 2026-09-30 [TOOL] Release commit `12c1aef` is pushed to PR #190. Workers Builds: kilobot is in progress; GitHub requires a review and this repository does not allow auto-merge. Unshipped.
