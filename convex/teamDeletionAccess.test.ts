@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import { convexTest } from "convex-test";
-import { readFileSync } from "node:fs";
+import { readModuleSource as readFileSync } from "../tests/readModuleSource";
 import { describe, expect, test } from "vitest";
 import { internal } from "./_generated/api";
 import schema from "./schema";
@@ -50,12 +50,10 @@ describe("team deletion access", () => {
         "missing",
       );
       expect(await canProcessWorkspaceActivity(ctx, "")).toBe(true);
-      expect(
-        await canProcessWorkspaceActivity(ctx, "org_deleting"),
-      ).toBe(false);
-      expect(await canProcessWorkspaceActivity(ctx, "org_missing")).toBe(
+      expect(await canProcessWorkspaceActivity(ctx, "org_deleting")).toBe(
         false,
       );
+      expect(await canProcessWorkspaceActivity(ctx, "org_missing")).toBe(false);
     });
   });
 

@@ -7,7 +7,9 @@ import {
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { query, type QueryCtx } from "./_generated/server";
-import { getAuthContext } from "./authUtils";
+import { filter } from "convex-helpers/server/filter";
+import { getConversationVisibility } from "./conversationVisibility";
+import { isInboxSummaryVisible, type InboxVisibility } from "./inboxVisibility";
 
 async function assertScopedAgent(
   ctx: QueryCtx,
@@ -46,6 +48,7 @@ async function getScopedSummary(
   orgId: string,
   userId: string,
   agentId: Id<"agents">,
+  visibility: InboxVisibility,
 ) {
   const summary = await ctx.db
     .query("inboxConversationSummaries")
@@ -54,7 +57,8 @@ async function getScopedSummary(
     )
     .unique();
   return summary !== null &&
-    matchesCurrentScope(summary, orgId, userId, agentId)
+    matchesCurrentScope(summary, orgId, userId, agentId) &&
+    (await isInboxSummaryVisible(ctx, summary, visibility))
     ? await withInboxHandling(ctx, summary)
     : null;
 }
@@ -93,7 +97,10 @@ export const searchChatPagesForCurrentOrg = query({
   handler: async (ctx, args) => {
     const searchQuery = args.searchQuery.trim();
     if (!searchQuery) return { page: [], isDone: true, continueCursor: "" };
-    const { orgId, userId } = await getAuthContext(ctx);
+    const visibility = await getConversationVisibility(ctx);
+    const { orgId, userId } = visibility;
+    if (visibility.canRead === false)
+      return { page: [], isDone: true, continueCursor: "" };
     await assertScopedAgent(ctx, args.agentId, orgId, userId);
     const result = await scopedChatSearch(
       ctx,
@@ -110,6 +117,7 @@ export const searchChatPagesForCurrentOrg = query({
           orgId,
           userId,
           args.agentId,
+          visibility,
         ),
       ),
     );
@@ -123,15 +131,26 @@ export const searchChatsForCurrentOrg = query({
   handler: async (ctx, args) => {
     const searchQuery = args.searchQuery.trim();
     if (searchQuery === "") return [];
-    const { orgId, userId } = await getAuthContext(ctx);
+    const visibility = await getConversationVisibility(ctx);
+    const { orgId, userId } = visibility;
+    if (visibility.canRead === false) return [];
     await assertScopedAgent(ctx, args.agentId, orgId, userId);
-    const documents = await scopedChatSearch(
+    const search = scopedChatSearch(
       ctx,
       searchQuery,
       orgId,
       userId,
       args.agentId,
-    ).take(5);
+    );
+    const documents = await filter(search, async (document) => {
+      if (visibility.assignedUserId === undefined) return true;
+      const conversation = await ctx.db.get(document.conversationId);
+      return (
+        conversation !== null &&
+        conversation.orgId === orgId &&
+        conversation.assignedUserId === visibility.assignedUserId
+      );
+    }).take(5);
     const summaries = await Promise.all(
       documents.map((document) =>
         getScopedSummary(
@@ -140,6 +159,7 @@ export const searchChatsForCurrentOrg = query({
           orgId,
           userId,
           args.agentId,
+          visibility,
         ),
       ),
     );
@@ -165,7 +185,10 @@ export const searchMessagesForCurrentOrg = query({
     if (searchQuery === "") {
       return { page: [], isDone: true, continueCursor: "" };
     }
-    const { orgId, userId } = await getAuthContext(ctx);
+    const visibility = await getConversationVisibility(ctx);
+    const { orgId, userId } = visibility;
+    if (visibility.canRead === false)
+      return { page: [], isDone: true, continueCursor: "" };
     await assertScopedAgent(ctx, args.agentId, orgId, userId);
     const isPersonal = !orgId || orgId === "personal";
     const result = await ctx.db
@@ -191,6 +214,7 @@ export const searchMessagesForCurrentOrg = query({
           orgId,
           userId,
           args.agentId,
+          visibility,
         );
         return summary === null
           ? null

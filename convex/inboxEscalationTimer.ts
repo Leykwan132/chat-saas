@@ -1,3 +1,4 @@
+import { canViewConversation } from "./conversationVisibility";
 import { v } from "convex/values";
 import { query } from "./_generated/server";
 import { getAuthContext } from "./authUtils";
@@ -14,7 +15,8 @@ export const get = query({
   handler: async (ctx, { conversationId }) => {
     const { orgId, userId } = await getAuthContext(ctx);
     const conversation = await ctx.db.get(conversationId);
-    if (!conversation) return null;
+    if (!conversation || !(await canViewConversation(ctx, conversation)))
+      return null;
     const isPersonal = !orgId || orgId === "personal";
     const conversationIsPersonal =
       !conversation.orgId || conversation.orgId === "personal";

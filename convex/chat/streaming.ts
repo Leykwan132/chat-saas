@@ -1,3 +1,4 @@
+import { canViewConversation } from "../conversationVisibility";
 import { v } from "convex/values";
 import { query, internalQuery } from "../_generated/server";
 import { internalMutation } from "../triggers";
@@ -59,12 +60,12 @@ export const getConversationByThreadId = query({
     threadId: v.string(),
   },
   handler: async (ctx, args) => {
-    const { orgId } = await getAuthContext(ctx);
+    await getAuthContext(ctx);
     const conv = await ctx.db
       .query("conversations")
       .withIndex("by_threadId", (q) => q.eq("threadId", args.threadId))
       .first();
-    if (conv === null || conv.orgId !== orgId) return null;
+    if (conv === null || !(await canViewConversation(ctx, conv))) return null;
     return conv;
   },
 });
@@ -76,12 +77,12 @@ export const listThreadMessages = query({
     streamArgs: vStreamArgs,
   },
   handler: async (ctx, args) => {
-    const { orgId } = await getAuthContext(ctx);
+    await getAuthContext(ctx);
     const conv = await ctx.db
       .query("conversations")
       .withIndex("by_threadId", (q) => q.eq("threadId", args.threadId))
       .first();
-    if (conv === null || conv.orgId !== orgId) {
+    if (conv === null || !(await canViewConversation(ctx, conv))) {
       return {
         page: [],
         isDone: true,

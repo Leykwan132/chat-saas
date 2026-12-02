@@ -1,3 +1,4 @@
+import { PartnerOrganizationPermissions } from "./PartnerOrganizationPermissions";
 import { useState } from "react";
 import { useAction, useMutation } from "convex/react";
 import { toast } from "sonner";
@@ -159,6 +160,7 @@ export function PartnerCustomersTab({
           )
         }
       />
+      <PartnerOrganizationPermissions organizations={organizations} />
       <PartnerOrganizationList
         organizations={organizations}
         onPlanChange={(organization, planKey, timing) =>

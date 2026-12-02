@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
+import { readModuleSource as readFileSync } from "../tests/readModuleSource";
 import { expect, test } from "vitest";
 
 function source(relativePath: string) {

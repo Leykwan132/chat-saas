@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { internalMutation, internalQuery } from "../_generated/server";
+import { canDeliverConversationNotification } from "./conversationAccess";
 import { deliveryAccess } from "./access";
 import { telegramNotificationKindValidator } from "../telegramNotifications/kinds";
 
@@ -22,7 +23,16 @@ export const get = internalQuery({
     if (!device || device.vapidPublicKey !== process.env.WEB_PUSH_PUBLIC_KEY)
       return null;
     const branding = await deliveryAccess(ctx, device, subscription, args.kind);
-    if (!branding) return null;
+    if (
+      !branding ||
+      !(await canDeliverConversationNotification(
+        ctx,
+        device,
+        subscription,
+        delivery.eventKey,
+      ))
+    )
+      return null;
     return {
       deviceId: device._id,
       endpoint: device.endpoint,

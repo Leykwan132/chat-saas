@@ -1,3 +1,4 @@
+import { canViewConversation } from "./conversationVisibility";
 import { v } from "convex/values";
 import { paginationOptsValidator } from "convex/server";
 import { query } from "./_generated/server";
@@ -11,9 +12,9 @@ export const listRecentForConversation = query({
     limit: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
-    const { orgId } = await getAuthContext(ctx);
+    await getAuthContext(ctx);
     const conv = await ctx.db.get(args.conversationId);
-    if (conv === null || conv.orgId !== orgId) {
+    if (conv === null || !(await canViewConversation(ctx, conv))) {
       return [];
     }
     const cap = Math.min(Math.max(args.limit ?? 80, 1), 200);
@@ -37,9 +38,9 @@ export const listForConversation = query({
     paginationOpts: paginationOptsValidator,
   },
   handler: async (ctx, args) => {
-    const { orgId } = await getAuthContext(ctx);
+    await getAuthContext(ctx);
     const conv = await ctx.db.get(args.conversationId);
-    if (conv === null || conv.orgId !== orgId) {
+    if (conv === null || !(await canViewConversation(ctx, conv))) {
       return { page: [], isDone: true, continueCursor: "" };
     }
     return await ctx.db

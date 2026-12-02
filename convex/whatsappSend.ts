@@ -1,11 +1,10 @@
+import { Permission } from "../shared/permissions";
 import { v } from "convex/values";
-import {
-  action,
-  internalQuery,
-} from "./_generated/server";
+import { action, internalQuery } from "./_generated/server";
 import { internalMutation } from "./triggers";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
+import { assertConversationVisibleForAction } from "./conversationVisibility";
 import { getAuthContext } from "./authUtils";
 import { handleWorkflowFollowUpOutbound } from "./workflowFollowUpRuntime";
 import { buildWhatsAppRecipient } from "./whatsappRecipient";
@@ -26,10 +25,12 @@ export const sendText = action({
     conversationId: v.id("conversations"),
     content: v.string(),
   },
-  handler: async (
-    ctx,
-    args,
-  ): Promise<{ externalId: string | undefined }> => {
+  handler: async (ctx, args): Promise<{ externalId: string | undefined }> => {
+    await assertConversationVisibleForAction(
+      ctx,
+      args.conversationId,
+      Permission.CHATS_REPLY,
+    );
     const { orgId, userId } = await getAuthContext(ctx);
     const trimmed = args.content.trim();
     if (!trimmed) {
@@ -193,7 +194,11 @@ export const internalRecordOutgoing = internalMutation({
       };
       await ctx.db.patch(args.conversationId, patch);
     }
-    if (args.status === "sent" || args.status === "delivered" || args.status === "read") {
+    if (
+      args.status === "sent" ||
+      args.status === "delivered" ||
+      args.status === "read"
+    ) {
       await handleWorkflowFollowUpOutbound(ctx, messageId);
     }
     return messageId;

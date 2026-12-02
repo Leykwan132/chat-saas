@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readModuleSource as readFileSync } from "../tests/readModuleSource";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 

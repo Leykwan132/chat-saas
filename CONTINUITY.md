@@ -2,6 +2,8 @@
 
 # Snapshot
 
+- 2026-12-02 [USER] Approved per-customer-organization Admin/Member permission table, including opt-in assigned-only member chat visibility; ordinary Kilobot org behavior unchanged. [CODE] Implemented Partner Programme → Customers → Roles & permissions, partner ownership/grant validation, backend inbox/search/direct read/write/counter enforcement, customer/calendar/push privacy guards and partner-only reply/assignment/tag checks. [TOOL] 65 access tests pass; full TypeScript and scoped formatting pass. Full run had 2,747 passing tests, eight unchanged-HEAD failures and one personal-timer compatibility regression subsequently fixed and retested. Now: preparing PR at user request; unreleased, not deployed. Next: PR review/release; production date UNCONFIRMED, no changelog entry. Open questions: none.
+- 2026-12-02 [USER] Goal: audit assigned-chat-only RBAC for partner-created accounts. [CODE] Partner auth resolves owner/admin/member permissions from the signed organization's team settings (`convex/authUtils.ts`). Inbox list (`convex/inboxSummaryQueries.ts`) and message read (`convex/chat/inbox.ts`) scope by organization, without human-assignee restriction. Assigned-to-me is an optional client filter (`src/pages/ChatsPage.tsx`). Partner role control only supports owner/admin/member; custom WorkOS role actions exist but current access resolution maps other membership roles to member. Audit only; no customer-facing change or changelog entry. Next: report findings; production runtime UNCONFIRMED.
 - 2026-11-30 [USER] Goal: remove sample notifications and create one PR for the inbox/sidebar and header changes on the current branch, targeting main.
 - 2026-11-30 [CODE] Chat menu includes Exclude/Include AI replies below Pin using existing permissions/mutation. Excluded chats show no AI control/countdown in inbox/search.
 - 2026-11-30 [CODE] Dashboard/focus headers expose notification settings; focus has theme toggle and no copy-link button. Help is above Settings in the account submenu, replacing the header help control.
@@ -79,14 +81,16 @@
 
 # Working set
 
-- 2026-11-30 [CODE] `src/components/notifications/NotificationButton.tsx`, `src/layouts/DashboardLayout.tsx`, `src/layouts/InboxFocusLayout.tsx`, `src/layouts/InboxFocusLayout.test.tsx`.
-
-- 2026-11-30 [CODE] `src/components/ChatRow.tsx`, `src/pages/ChatsPage.tsx`, `src/components/inbox/InboxSearchResults.tsx`.
-- 2026-11-30 [CODE] `src/components/inbox/ConversationAiExclusionMenuItem.tsx`, `src/components/inbox/useConversationAiExclusion.ts`, `src/components/inbox/ConversationAiExclusion.tsx`.
-- 2026-11-30 [CODE] `src/components/inbox/InboxChatAiControl.tsx`, `src/components/inbox/InboxChatAiControl.test.tsx`, `src/components/inbox/ConversationAiExclusionMenuItem.test.tsx`.
-- 2026-11-30 [CODE] `convex/inboxHandling.ts`, `convex/inboxHandlingValidators.ts`, `convex/inboxHandling.test.ts`.
+- 2026-12-02 [CODE] `src/components/partner/PartnerOrganizationPermissions.tsx`, `PartnerPermissionTable.tsx`, `PartnerCustomersTab.tsx`, `shared/partnerPermissions.ts`.
+- 2026-12-02 [CODE] `convex/whiteLabel/organizationPermissions.ts`, `convex/conversationVisibility.ts`, `convex/inboxVisibility.ts`, `convex/schema/`.
+- 2026-12-02 [CODE] `convex/conversation{InboxLists,ReadState,Assignment,EscalationResolution}.ts`, `convex/chat/inbox*.ts`, `convex/customerRecords/`.
+- 2026-12-02 [CODE] `convex/calendarConversationVisibility.ts`, `convex/pushNotifications/conversationAccess.ts`; design/plan: `docs/superpowers/{specs,plans}/2026-12-02-partner-permissions*`.
 
 # Receipts
+
+- 2026-12-02 [TOOL] Final: 15 suites /65 access tests passed (`.context/partner-final-access-tests.log`); `tsc -b` exit0 (`.context/partner-final-types.log`); all104 task code files formatted/checked and <=300 lines; diff check passed. Full run773 suites/2747 tests passed,9 failures: eight reproduced on unchanged HEAD (`.context/partner-baseline-vitest.log`); personal sentinel timer compatibility fixed and28 compatibility tests passed. Schema export equivalence and original API export preservation checked. No deploy/PR/branch rename.
+
+- 2026-12-02 [TOOL] Node22 dependencies installed with bun frozen lockfile. Partner configuration/inbox/helper focused tests passed (20 initially, expanded later). Bundled schema export comparison proves modular split exactly preserves schema plus intended optional restriction/two indexes. Static codegen needed components binding preserved; no deployment performed.
 
 - 2026-11-30 [TOOL] PR checks: Node22, scoped format/check and diff check passed. 7 focused suites / 22 tests passed; Docs 63 passed. Full npm test: 760 suites / 2,704 tests passed, 10 failures. Fixed stale docsLinks support reference; Telegram passes with APP_BASE_URL=https://chat.example.com. Other 8 failures reproduced on unchanged HEAD/main in temporary baseline snapshot. Logs: `.context/pr-{validation,focused-validation,baseline-validation,docs-validation,telegram-validation}.log`. Review found no functional bugs.
 - 2026-11-30 [TOOL] Help-menu placement regression failed before change, then support/focus suites passed (7 tests). Scoped Prettier write/check and diff check passed; localhost:5173 returns HTTP 200. Unreleased, no changelog entry.

@@ -1,3 +1,4 @@
+import { visibleCalendarConversationFields } from "../calendarConversationVisibility";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 
@@ -11,14 +12,18 @@ type CalendarRange = {
 };
 
 export function isImportedGoogleEvent(event: Doc<"calendarEvents">) {
-  return event.externalProvider === "google" && event.externalOrigin === "google";
+  return (
+    event.externalProvider === "google" && event.externalOrigin === "google"
+  );
 }
 
 export function canViewGoogleEventDetails(
   event: Doc<"calendarEvents">,
   viewerUserId: Id<"users">,
 ) {
-  return !isImportedGoogleEvent(event) || event.externalOwnerUserId === viewerUserId;
+  return (
+    !isImportedGoogleEvent(event) || event.externalOwnerUserId === viewerUserId
+  );
 }
 
 export function canMutateCalendarEvent(
@@ -27,7 +32,10 @@ export function canMutateCalendarEvent(
   canManage: boolean,
 ) {
   if (isImportedGoogleEvent(event)) {
-    return event.externalOwnerUserId === viewerUserId && event.externalCanEdit !== false;
+    return (
+      event.externalOwnerUserId === viewerUserId &&
+      event.externalCanEdit !== false
+    );
   }
   return canManage;
 }
@@ -39,12 +47,14 @@ export async function externalEventEligibleInTeam(
   if (!isImportedGoogleEvent(event)) return true;
   if (event.externalOwnerUserId === undefined) return false;
   const externalOwnerUserId = event.externalOwnerUserId;
-  return await ctx.db
-    .query("teamMemberships")
-    .withIndex("by_userId_and_teamId", (q) =>
-      q.eq("userId", externalOwnerUserId).eq("teamId", event.teamId),
-    )
-    .unique() !== null;
+  return (
+    (await ctx.db
+      .query("teamMemberships")
+      .withIndex("by_userId_and_teamId", (q) =>
+        q.eq("userId", externalOwnerUserId).eq("teamId", event.teamId),
+      )
+      .unique()) !== null
+  );
 }
 
 async function loadParticipants(ctx: QueryCtx, eventId: Id<"calendarEvents">) {
@@ -81,7 +91,7 @@ export async function projectCalendarEvent(
     return teammateBusyProjection(event);
   }
   return {
-    ...event,
+    ...(await visibleCalendarConversationFields(ctx, event)),
     participants: await loadParticipants(ctx, event._id),
   };
 }
@@ -115,9 +125,12 @@ async function filteredEventIds(ctx: QueryCtx, args: CalendarRange) {
       )
       .take(250);
     const customerEventIds = new Set(rows.map((row) => row.eventId));
-    eventIds = eventIds === null
-      ? customerEventIds
-      : new Set([...eventIds].filter((eventId) => customerEventIds.has(eventId)));
+    eventIds =
+      eventIds === null
+        ? customerEventIds
+        : new Set(
+            [...eventIds].filter((eventId) => customerEventIds.has(eventId)),
+          );
   }
   return eventIds;
 }
@@ -125,21 +138,31 @@ async function filteredEventIds(ctx: QueryCtx, args: CalendarRange) {
 async function loadRangeEvents(ctx: QueryCtx, args: CalendarRange) {
   const eventIds = await filteredEventIds(ctx, args);
   if (eventIds !== null) {
-    return await Promise.all([...eventIds].map((eventId) => ctx.db.get(eventId)));
+    return await Promise.all(
+      [...eventIds].map((eventId) => ctx.db.get(eventId)),
+    );
   }
   return await ctx.db
     .query("calendarEvents")
     .withIndex("by_teamId_and_startAt", (q) =>
-      q.eq("teamId", args.teamId).gte("startAt", args.startAt).lt("startAt", args.endAt),
+      q
+        .eq("teamId", args.teamId)
+        .gte("startAt", args.startAt)
+        .lt("startAt", args.endAt),
     )
     .take(250);
 }
 
-export async function loadCalendarRangeProjection(ctx: QueryCtx, args: CalendarRange) {
+export async function loadCalendarRangeProjection(
+  ctx: QueryCtx,
+  args: CalendarRange,
+) {
   const events = await loadRangeEvents(ctx, args);
   const externalOwnerIds = new Set(
     events.flatMap((event) =>
-      event?.externalOwnerUserId === undefined ? [] : [event.externalOwnerUserId],
+      event?.externalOwnerUserId === undefined
+        ? []
+        : [event.externalOwnerUserId],
     ),
   );
   const memberships = await Promise.all(
@@ -153,7 +176,9 @@ export async function loadCalendarRangeProjection(ctx: QueryCtx, args: CalendarR
     ),
   );
   const eligibleUserIds = new Set(
-    memberships.flatMap((membership) => membership === null ? [] : [membership.userId]),
+    memberships.flatMap((membership) =>
+      membership === null ? [] : [membership.userId],
+    ),
   );
   const visibleEvents = events
     .filter(
@@ -165,10 +190,13 @@ export async function loadCalendarRangeProjection(ctx: QueryCtx, args: CalendarR
         event.startAt >= args.startAt &&
         event.startAt < args.endAt &&
         (!isImportedGoogleEvent(event) ||
-          (event.externalOwnerUserId !== undefined && eligibleUserIds.has(event.externalOwnerUserId))),
+          (event.externalOwnerUserId !== undefined &&
+            eligibleUserIds.has(event.externalOwnerUserId))),
     )
     .sort((a, b) => a.startAt - b.startAt);
   return await Promise.all(
-    visibleEvents.map((event) => projectCalendarEvent(ctx, event, args.viewerUserId)),
+    visibleEvents.map((event) =>
+      projectCalendarEvent(ctx, event, args.viewerUserId),
+    ),
   );
 }

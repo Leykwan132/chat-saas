@@ -1,3 +1,4 @@
+import { canViewConversation } from "../conversationVisibility";
 import { v } from "convex/values";
 import { internalQuery, query, type QueryCtx } from "../_generated/server";
 import type { Id } from "../_generated/dataModel";
@@ -18,7 +19,11 @@ async function loadActiveBookingDetailsForConversation(
   conversationId: Id<"conversations">,
 ) {
   const session = await getExistingBookingSession(ctx, conversationId);
-  if (session === undefined || session.calendarEventId === undefined || session.serviceId === undefined) {
+  if (
+    session === undefined ||
+    session.calendarEventId === undefined ||
+    session.serviceId === undefined
+  ) {
     return null;
   }
 
@@ -50,9 +55,8 @@ async function assertConversationBookingRead(
   ctx: QueryCtx,
   conversationId: Id<"conversations">,
 ) {
-  const { orgId } = await getAuthContext(ctx);
   const conv = await ctx.db.get(conversationId);
-  if (conv === null || conv.orgId !== orgId) {
+  if (conv === null || !(await canViewConversation(ctx, conv))) {
     return null;
   }
   const permissions = await permissionsForCurrentUser(ctx);
@@ -80,9 +84,18 @@ export const listActiveBookingConversationIdsForCurrentOrg = query({
         q.eq("orgId", orgId).eq("isChannelConnected", true),
       )
       .collect();
-    return summaries
-      .filter((summary) => summary.hasBooking)
-      .map((summary) => summary.conversationId);
+    const visible = await Promise.all(
+      summaries
+        .filter((summary) => summary.hasBooking)
+        .map(async (summary) => {
+          const conversation = await ctx.db.get(summary.conversationId);
+          return conversation !== null &&
+            (await canViewConversation(ctx, conversation))
+            ? summary.conversationId
+            : null;
+        }),
+    );
+    return visible.filter((id) => id !== null);
   },
 });
 
@@ -93,7 +106,10 @@ export const getCurrentBookingForConversation = query({
     if (conv === null) {
       return null;
     }
-    return await loadActiveBookingDetailsForConversation(ctx, args.conversationId);
+    return await loadActiveBookingDetailsForConversation(
+      ctx,
+      args.conversationId,
+    );
   },
 });
 
@@ -113,7 +129,10 @@ export const getActiveBookingSession = internalQuery({
       hasActiveSession: true,
       ...(state.kind === "batch"
         ? activeBatchSnapshot(state.row)
-        : { bookingKind: "single" as const, ...activeSessionSnapshot(state.row) }),
+        : {
+            bookingKind: "single" as const,
+            ...activeSessionSnapshot(state.row),
+          }),
     };
   },
 });
@@ -122,8 +141,12 @@ export const getCurrentBooking = internalQuery({
   args: { conversationId: v.id("conversations") },
   handler: async (ctx, args) => {
     const session = await getActiveSession(ctx, args.conversationId);
-    const booking = await loadActiveBookingDetailsForConversation(ctx, args.conversationId);
-    const activeSession = session === undefined ? null : activeSessionSnapshot(session);
+    const booking = await loadActiveBookingDetailsForConversation(
+      ctx,
+      args.conversationId,
+    );
+    const activeSession =
+      session === undefined ? null : activeSessionSnapshot(session);
     if (booking === null) {
       return {
         success: false,

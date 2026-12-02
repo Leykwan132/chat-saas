@@ -1,3 +1,4 @@
+import { assignedInboxCountScope } from "./inboxVisibility";
 import type { Doc } from "./_generated/dataModel";
 
 export function inboxCountScope(orgId: string, userId?: string) {
@@ -34,7 +35,15 @@ export function sidebarCountKeys(
   if (summary.leadTemperature)
     metrics.push(["byLead", summary.leadTemperature]);
   for (const tag of new Set(summary.tags)) metrics.push(["byTag", tag]);
-  return [scope, [...scope, summary.assignedAgentId]].flatMap((value) =>
+  const scopes = [scope, [...scope, summary.assignedAgentId]];
+  if (summary.orgId && summary.orgId !== "personal" && summary.assignedUserId) {
+    const assignedScope = assignedInboxCountScope(
+      summary.orgId,
+      summary.assignedUserId,
+    );
+    scopes.push(assignedScope, [...assignedScope, summary.assignedAgentId]);
+  }
+  return scopes.flatMap((value) =>
     metrics.map(
       (metric) => `${sidebarCountPrefix(value)}${JSON.stringify(metric)}`,
     ),
