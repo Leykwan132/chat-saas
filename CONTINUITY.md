@@ -2,7 +2,7 @@
 
 # Snapshot
 
-- 2026-12-02 [USER] Fix failing CI on PR #237. [TOOL] Cloudflare Workers build 7166b3d2 failed with TS2322 in SendTestNotificationButton.test.tsx:5: cleanup returned VitestUtils instead of void. [CODE] Changed afterEach callback to block body with no return. Full production build verification in progress; no customer-facing behavior change or changelog entry.
+- 2026-12-02 [USER] Fix failing CI on PR #237. [TOOL] Cloudflare Workers build 7166b3d2 failed with TS2322 in SendTestNotificationButton.test.tsx:5: cleanup returned VitestUtils instead of void. [CODE] Changed afterEach callback to block body with no return. Fix pushed as commit `227e7101` to PR #237. Scoped formatting, 7 focused tests and local production build passed; remote kilobot Workers build f702f17c passed. Both remote kilobot and kilobot-docs Workers builds now pass; no customer-facing behavior change or changelog entry.
 
 - 2026-12-01 [USER] Goal: create a PR for graceful handling of the push-test 15-second cooldown; user believes the cooldown was the reported partner issue. Auth handover investigation is separate and no auth changes are requested.
 - 2026-12-01 [CODE] Test mutation returns `{ status: "queued" | "cooldown", retryAt }` instead of throwing for cooldown. Owned-device settings expose retry time; shared test button disables with a countdown, survives reopen through server state, and reports a stale/racing cooldown informationally. Auth/device authorization failures remain enforced.
