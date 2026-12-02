@@ -2,7 +2,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, test, vi } from "vitest";
 import { SendTestNotificationButton } from "./SendTestNotificationButton";
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 function render(retryAt: number | null, busy = false) {
   return renderToStaticMarkup(
