@@ -1,3 +1,4 @@
+import { visibleCalendarConversationFields } from "./calendarConversationVisibility";
 import { v } from "convex/values";
 import { action, query } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
@@ -38,9 +39,14 @@ export const getAppointmentDetails = query({
   args: { eventId: v.id("calendarEvents") },
   handler: async (ctx, args) => {
     const auth = await assertCalendarAccess(ctx, Permission.CALENDAR_READ);
-    const event = await ctx.db.get(args.eventId);
+    const record = await ctx.db.get(args.eventId);
+    const event =
+      record === null
+        ? null
+        : await visibleCalendarConversationFields(ctx, record);
     if (
-      event === null || event.teamId !== auth.activeTeamId ||
+      event === null ||
+      event.teamId !== auth.activeTeamId ||
       !(await externalEventEligibleInTeam(ctx, event))
     ) {
       return null;
@@ -66,8 +72,12 @@ export const getAppointmentDetails = query({
       .query("calendarEventParticipants")
       .withIndex("by_eventId", (q) => q.eq("eventId", event._id))
       .take(50);
-    const assigned = participants.find((participant) => participant.role === "assigned");
-    const customer = participants.find((participant) => participant.role === "customer");
+    const assigned = participants.find(
+      (participant) => participant.role === "assigned",
+    );
+    const customer = participants.find(
+      (participant) => participant.role === "customer",
+    );
     const attendees = participants
       .filter((participant) => participant.role === "attendee")
       .map((participant) => participant.displayName ?? participant.email);
@@ -83,7 +93,9 @@ export const getAppointmentDetails = query({
       title: event.title,
       status: event.status,
       bookingSource: event.bookingSource,
-      isAppointmentBooking: event.bookingSource === "ai" || event.appointmentServiceId !== undefined,
+      isAppointmentBooking:
+        event.bookingSource === "ai" ||
+        event.appointmentServiceId !== undefined,
       serviceName: service?.name ?? event.title,
       serviceFields: service?.fields ?? [],
       collectedFields,
@@ -166,9 +178,14 @@ export const getEventForEditing = query({
   args: { eventId: v.id("calendarEvents") },
   handler: async (ctx, args) => {
     const auth = await assertCalendarAccess(ctx, Permission.CALENDAR_READ);
-    const event = await ctx.db.get(args.eventId);
+    const record = await ctx.db.get(args.eventId);
+    const event =
+      record === null
+        ? null
+        : await visibleCalendarConversationFields(ctx, record);
     if (
-      event === null || event.teamId !== auth.activeTeamId ||
+      event === null ||
+      event.teamId !== auth.activeTeamId ||
       !(await externalEventEligibleInTeam(ctx, event))
     ) {
       return null;

@@ -1,7 +1,7 @@
+import { canViewConversation } from "../conversationVisibility";
 import { v } from "convex/values";
 import { internalQuery, query, type QueryCtx } from "../_generated/server";
 import type { Id } from "../_generated/dataModel";
-import { getAuthContext } from "../authUtils";
 import { Permission } from "../../shared/permissions";
 import { AppointmentBookingSessionStatus } from "../appointmentBookingSessionStatus";
 import { permissionsForCurrentUser, resolveTeamForAgent } from "./access";
@@ -47,7 +47,9 @@ export async function loadCustomerBookings(
     if (event === null || event.appointmentServiceId === undefined) continue;
     const session = await ctx.db
       .query("appointmentBookingSessions")
-      .withIndex("by_calendarEventId", (q) => q.eq("calendarEventId", event._id))
+      .withIndex("by_calendarEventId", (q) =>
+        q.eq("calendarEventId", event._id),
+      )
       .unique();
     if (session === null || !HISTORY_STATUSES.has(session.status)) continue;
     const service = await ctx.db.get(event.appointmentServiceId);
@@ -56,7 +58,9 @@ export async function loadCustomerBookings(
       .query("calendarEventParticipants")
       .withIndex("by_eventId", (q) => q.eq("eventId", event._id))
       .take(20);
-    const assigned = participants.find((participant) => participant.role === "assigned");
+    const assigned = participants.find(
+      (participant) => participant.role === "assigned",
+    );
     const details = formatBookingDetailsResponse({
       session,
       service,
@@ -78,11 +82,15 @@ export async function loadCustomerBookings(
 export const listForConversation = query({
   args: { conversationId: v.id("conversations") },
   handler: async (ctx, args) => {
-    const { orgId } = await getAuthContext(ctx);
     const conversation = await ctx.db.get(args.conversationId);
-    if (conversation === null || conversation.orgId !== orgId) return [];
+    if (
+      conversation === null ||
+      !(await canViewConversation(ctx, conversation))
+    )
+      return [];
     const permissions = await permissionsForCurrentUser(ctx);
-    if (!permissions.includes(Permission.CHATS_READ)) throw new Error("Forbidden");
+    if (!permissions.includes(Permission.CHATS_READ))
+      throw new Error("Forbidden");
     return await loadCustomerBookings(ctx, args.conversationId);
   },
 });

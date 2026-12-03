@@ -8,6 +8,11 @@
  * @module
  */
 
+import type {
+  ApiFromModules,
+  FilterApi,
+  FunctionReference,
+} from "convex/server";
 import type * as adminUsageCostAggregateQuery from "../adminUsageCostAggregateQuery.js";
 import type * as adminUsageCostAggregation from "../adminUsageCostAggregation.js";
 import type * as adminUsageCosts from "../adminUsageCosts.js";
@@ -158,9 +163,27 @@ import type * as chat_inboundReplyInput from "../chat/inboundReplyInput.js";
 import type * as chat_inboundReplyToolGuards from "../chat/inboundReplyToolGuards.js";
 import type * as chat_inbox from "../chat/inbox.js";
 import type * as chat_inboxActions from "../chat/inboxActions.js";
+import type * as chat_inboxAiDelivery from "../chat/inboxAiDelivery.js";
+import type * as chat_inboxAiMessagePersistence from "../chat/inboxAiMessagePersistence.js";
+import type * as chat_inboxAiPersistence from "../chat/inboxAiPersistence.js";
 import type * as chat_inboxAudioIngest from "../chat/inboxAudioIngest.js";
+import type * as chat_inboxDeliveryHelpers from "../chat/inboxDeliveryHelpers.js";
+import type * as chat_inboxEscalationDelivery from "../chat/inboxEscalationDelivery.js";
+import type * as chat_inboxHumanDelivery from "../chat/inboxHumanDelivery.js";
+import type * as chat_inboxHumanPersistence from "../chat/inboxHumanPersistence.js";
 import type * as chat_inboxImageIngest from "../chat/inboxImageIngest.js";
+import type * as chat_inboxLeadSummary from "../chat/inboxLeadSummary.js";
+import type * as chat_inboxMediaPersistence from "../chat/inboxMediaPersistence.js";
 import type * as chat_inboxMessageMapping from "../chat/inboxMessageMapping.js";
+import type * as chat_inboxMessageQueries from "../chat/inboxMessageQueries.js";
+import type * as chat_inboxMetaIndicators from "../chat/inboxMetaIndicators.js";
+import type * as chat_inboxPersistenceHelpers from "../chat/inboxPersistenceHelpers.js";
+import type * as chat_inboxReactions from "../chat/inboxReactions.js";
+import type * as chat_inboxReplyGeneration from "../chat/inboxReplyGeneration.js";
+import type * as chat_inboxReplyPersistence from "../chat/inboxReplyPersistence.js";
+import type * as chat_inboxReplyPreparation from "../chat/inboxReplyPreparation.js";
+import type * as chat_inboxReplyWorker from "../chat/inboxReplyWorker.js";
+import type * as chat_inboxReplyWorkerArgs from "../chat/inboxReplyWorkerArgs.js";
 import type * as chat_instructionContext from "../chat/instructionContext.js";
 import type * as chat_keywordEscalation from "../chat/keywordEscalation.js";
 import type * as chat_keywordEscalationIngest from "../chat/keywordEscalationIngest.js";
@@ -204,8 +227,14 @@ import type * as contactAdminMigration from "../contactAdminMigration.js";
 import type * as contactAdminNotify from "../contactAdminNotify.js";
 import type * as contactAdminShared from "../contactAdminShared.js";
 import type * as contactRequests from "../contactRequests.js";
+import type * as conversationAiExclusion from "../conversationAiExclusion.js";
+import type * as conversationAssignment from "../conversationAssignment.js";
 import type * as conversationDeletion from "../conversationDeletion.js";
+import type * as conversationEscalationResolution from "../conversationEscalationResolution.js";
+import type * as conversationInboxLists from "../conversationInboxLists.js";
 import type * as conversationLogs from "../conversationLogs.js";
+import type * as conversationReadState from "../conversationReadState.js";
+import type * as conversationVisibility from "../conversationVisibility.js";
 import type * as conversations from "../conversations.js";
 import type * as creditEntries from "../creditEntries.js";
 import type * as creditLogs from "../creditLogs.js";
@@ -221,6 +250,12 @@ import type * as customerAgentMigration from "../customerAgentMigration.js";
 import type * as customerAgentScope from "../customerAgentScope.js";
 import type * as customerImportPool from "../customerImportPool.js";
 import type * as customerRecipientPresentation from "../customerRecipientPresentation.js";
+import type * as customerRecords_broadcast from "../customerRecords/broadcast.js";
+import type * as customerRecords_deletion from "../customerRecords/deletion.js";
+import type * as customerRecords_mutations from "../customerRecords/mutations.js";
+import type * as customerRecords_queries from "../customerRecords/queries.js";
+import type * as customerRecords_tags from "../customerRecords/tags.js";
+import type * as customerRecords_webhookUpsert from "../customerRecords/webhookUpsert.js";
 import type * as customerReferral from "../customerReferral.js";
 import type * as customerSearch from "../customerSearch.js";
 import type * as customerSearchMigration from "../customerSearchMigration.js";
@@ -336,7 +371,6 @@ import type * as inboxEscalationTimer from "../inboxEscalationTimer.js";
 import type * as inboxHandling from "../inboxHandling.js";
 import type * as inboxHandlingValidators from "../inboxHandlingValidators.js";
 import type * as inboxLastReply from "../inboxLastReply.js";
-import type * as conversationAiExclusion from "../conversationAiExclusion.js";
 import type * as inboxManualEscalation from "../inboxManualEscalation.js";
 import type * as inboxManualResume from "../inboxManualResume.js";
 import type * as inboxMessageSearchRefresh from "../inboxMessageSearchRefresh.js";
@@ -347,6 +381,7 @@ import type * as inboxSearchMigration from "../inboxSearchMigration.js";
 import type * as inboxSearchProjection from "../inboxSearchProjection.js";
 import type * as inboxSidebarCountKeys from "../inboxSidebarCountKeys.js";
 import type * as inboxSummaryQueries from "../inboxSummaryQueries.js";
+import type * as inboxVisibility from "../inboxVisibility.js";
 import type * as instagramApi from "../instagramApi.js";
 import type * as instagramAuth from "../instagramAuth.js";
 import type * as instagramChannelAssignment from "../instagramChannelAssignment.js";
@@ -406,9 +441,14 @@ import type * as planCatalog from "../planCatalog.js";
 import type * as planStripe from "../planStripe.js";
 import type * as plans from "../plans.js";
 import type * as posthog from "../posthog.js";
-import type * as pushNotifications_payload from "../pushNotifications/payload.js";
 import type * as pushNotifications_access from "../pushNotifications/access.js";
+import type * as pushNotifications_delivery from "../pushNotifications/delivery.js";
+import type * as pushNotifications_dispatch from "../pushNotifications/dispatch.js";
+import type * as pushNotifications_events from "../pushNotifications/events.js";
+import type * as pushNotifications_payload from "../pushNotifications/payload.js";
+import type * as pushNotifications_send from "../pushNotifications/send.js";
 import type * as pushNotifications_subscriptions from "../pushNotifications/subscriptions.js";
+import type * as pushNotifications_testNotification from "../pushNotifications/testNotification.js";
 import type * as pushNotifications_validation from "../pushNotifications/validation.js";
 import type * as quickReplies from "../quickReplies.js";
 import type * as rag_backfill from "../rag/backfill.js";
@@ -428,6 +468,22 @@ import type * as referralCodeRecords from "../referralCodeRecords.js";
 import type * as referralProgramConfig from "../referralProgramConfig.js";
 import type * as referralRedemption from "../referralRedemption.js";
 import type * as referrals from "../referrals.js";
+import type * as schema_appointmentServices from "../schema/appointmentServices.js";
+import type * as schema_calendarAvailabilityPreloads from "../schema/calendarAvailabilityPreloads.js";
+import type * as schema_calendarEvents from "../schema/calendarEvents.js";
+import type * as schema_commentAutomationDeliveries from "../schema/commentAutomationDeliveries.js";
+import type * as schema_contactRequests from "../schema/contactRequests.js";
+import type * as schema_conversationAnalyticsRefreshRequests from "../schema/conversationAnalyticsRefreshRequests.js";
+import type * as schema_conversationLogs from "../schema/conversationLogs.js";
+import type * as schema_conversations from "../schema/conversations.js";
+import type * as schema_fileEntries from "../schema/fileEntries.js";
+import type * as schema_inboxChatSearchDocuments from "../schema/inboxChatSearchDocuments.js";
+import type * as schema_messages from "../schema/messages.js";
+import type * as schema_topUpEntries from "../schema/topUpEntries.js";
+import type * as schema_users from "../schema/users.js";
+import type * as schema_validators from "../schema/validators.js";
+import type * as schema_whatsappConnectionAttempts from "../schema/whatsappConnectionAttempts.js";
+import type * as schema_whiteLabelPartnerDomains from "../schema/whiteLabelPartnerDomains.js";
 import type * as serviceAvailabilityMigration from "../serviceAvailabilityMigration.js";
 import type * as signedRequest from "../signedRequest.js";
 import type * as stripe from "../stripe.js";
@@ -459,15 +515,6 @@ import type * as teamMembers from "../teamMembers.js";
 import type * as teamRoles from "../teamRoles.js";
 import type * as teamStripePlanResolver from "../teamStripePlanResolver.js";
 import type * as teams from "../teams.js";
-import type * as pushNotifications_access from "../pushNotifications/access.js";
-import type * as pushNotifications_schema from "../pushNotifications/schema.js";
-import type * as pushNotifications_validation from "../pushNotifications/validation.js";
-import type * as pushNotifications_subscriptions from "../pushNotifications/subscriptions.js";
-import type * as pushNotifications_dispatch from "../pushNotifications/dispatch.js";
-import type * as pushNotifications_events from "../pushNotifications/events.js";
-import type * as pushNotifications_delivery from "../pushNotifications/delivery.js";
-import type * as pushNotifications_send from "../pushNotifications/send.js";
-import type * as pushNotifications_testNotification from "../pushNotifications/testNotification.js";
 import type * as telegramNotifications_config from "../telegramNotifications/config.js";
 import type * as telegramNotifications_dashboardOrigin from "../telegramNotifications/dashboardOrigin.js";
 import type * as telegramNotifications_dispatch from "../telegramNotifications/dispatch.js";
@@ -569,6 +616,7 @@ import type * as whiteLabel_customerPasswordResetActions from "../whiteLabel/cus
 import type * as whiteLabel_customerRoleRecords from "../whiteLabel/customerRoleRecords.js";
 import type * as whiteLabel_customerWorkspace from "../whiteLabel/customerWorkspace.js";
 import type * as whiteLabel_entitlementChange from "../whiteLabel/entitlementChange.js";
+import type * as whiteLabel_organizationPermissions from "../whiteLabel/organizationPermissions.js";
 import type * as whiteLabel_partnerAgentModel from "../whiteLabel/partnerAgentModel.js";
 import type * as whiteLabel_partnerAuth from "../whiteLabel/partnerAuth.js";
 import type * as whiteLabel_partnerAuthGateway from "../whiteLabel/partnerAuthGateway.js";
@@ -638,12 +686,14 @@ import type * as workosWebhook from "../workosWebhook.js";
 import type * as workpool from "../workpool.js";
 import type * as workspaceSetupChecklist from "../workspaceSetupChecklist.js";
 
-import type {
-  ApiFromModules,
-  FilterApi,
-  FunctionReference,
-} from "convex/server";
-
+/**
+ * A utility for referencing Convex functions in your app's API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = api.myModule.myFunction;
+ * ```
+ */
 declare const fullApi: ApiFromModules<{
   adminUsageCostAggregateQuery: typeof adminUsageCostAggregateQuery;
   adminUsageCostAggregation: typeof adminUsageCostAggregation;
@@ -795,9 +845,27 @@ declare const fullApi: ApiFromModules<{
   "chat/inboundReplyToolGuards": typeof chat_inboundReplyToolGuards;
   "chat/inbox": typeof chat_inbox;
   "chat/inboxActions": typeof chat_inboxActions;
+  "chat/inboxAiDelivery": typeof chat_inboxAiDelivery;
+  "chat/inboxAiMessagePersistence": typeof chat_inboxAiMessagePersistence;
+  "chat/inboxAiPersistence": typeof chat_inboxAiPersistence;
   "chat/inboxAudioIngest": typeof chat_inboxAudioIngest;
+  "chat/inboxDeliveryHelpers": typeof chat_inboxDeliveryHelpers;
+  "chat/inboxEscalationDelivery": typeof chat_inboxEscalationDelivery;
+  "chat/inboxHumanDelivery": typeof chat_inboxHumanDelivery;
+  "chat/inboxHumanPersistence": typeof chat_inboxHumanPersistence;
   "chat/inboxImageIngest": typeof chat_inboxImageIngest;
+  "chat/inboxLeadSummary": typeof chat_inboxLeadSummary;
+  "chat/inboxMediaPersistence": typeof chat_inboxMediaPersistence;
   "chat/inboxMessageMapping": typeof chat_inboxMessageMapping;
+  "chat/inboxMessageQueries": typeof chat_inboxMessageQueries;
+  "chat/inboxMetaIndicators": typeof chat_inboxMetaIndicators;
+  "chat/inboxPersistenceHelpers": typeof chat_inboxPersistenceHelpers;
+  "chat/inboxReactions": typeof chat_inboxReactions;
+  "chat/inboxReplyGeneration": typeof chat_inboxReplyGeneration;
+  "chat/inboxReplyPersistence": typeof chat_inboxReplyPersistence;
+  "chat/inboxReplyPreparation": typeof chat_inboxReplyPreparation;
+  "chat/inboxReplyWorker": typeof chat_inboxReplyWorker;
+  "chat/inboxReplyWorkerArgs": typeof chat_inboxReplyWorkerArgs;
   "chat/instructionContext": typeof chat_instructionContext;
   "chat/keywordEscalation": typeof chat_keywordEscalation;
   "chat/keywordEscalationIngest": typeof chat_keywordEscalationIngest;
@@ -841,8 +909,14 @@ declare const fullApi: ApiFromModules<{
   contactAdminNotify: typeof contactAdminNotify;
   contactAdminShared: typeof contactAdminShared;
   contactRequests: typeof contactRequests;
+  conversationAiExclusion: typeof conversationAiExclusion;
+  conversationAssignment: typeof conversationAssignment;
   conversationDeletion: typeof conversationDeletion;
+  conversationEscalationResolution: typeof conversationEscalationResolution;
+  conversationInboxLists: typeof conversationInboxLists;
   conversationLogs: typeof conversationLogs;
+  conversationReadState: typeof conversationReadState;
+  conversationVisibility: typeof conversationVisibility;
   conversations: typeof conversations;
   creditEntries: typeof creditEntries;
   creditLogs: typeof creditLogs;
@@ -858,6 +932,12 @@ declare const fullApi: ApiFromModules<{
   customerAgentScope: typeof customerAgentScope;
   customerImportPool: typeof customerImportPool;
   customerRecipientPresentation: typeof customerRecipientPresentation;
+  "customerRecords/broadcast": typeof customerRecords_broadcast;
+  "customerRecords/deletion": typeof customerRecords_deletion;
+  "customerRecords/mutations": typeof customerRecords_mutations;
+  "customerRecords/queries": typeof customerRecords_queries;
+  "customerRecords/tags": typeof customerRecords_tags;
+  "customerRecords/webhookUpsert": typeof customerRecords_webhookUpsert;
   customerReferral: typeof customerReferral;
   customerSearch: typeof customerSearch;
   customerSearchMigration: typeof customerSearchMigration;
@@ -973,7 +1053,6 @@ declare const fullApi: ApiFromModules<{
   inboxHandling: typeof inboxHandling;
   inboxHandlingValidators: typeof inboxHandlingValidators;
   inboxLastReply: typeof inboxLastReply;
-  conversationAiExclusion: typeof conversationAiExclusion;
   inboxManualEscalation: typeof inboxManualEscalation;
   inboxManualResume: typeof inboxManualResume;
   inboxMessageSearchRefresh: typeof inboxMessageSearchRefresh;
@@ -984,6 +1063,7 @@ declare const fullApi: ApiFromModules<{
   inboxSearchProjection: typeof inboxSearchProjection;
   inboxSidebarCountKeys: typeof inboxSidebarCountKeys;
   inboxSummaryQueries: typeof inboxSummaryQueries;
+  inboxVisibility: typeof inboxVisibility;
   instagramApi: typeof instagramApi;
   instagramAuth: typeof instagramAuth;
   instagramChannelAssignment: typeof instagramChannelAssignment;
@@ -1043,9 +1123,14 @@ declare const fullApi: ApiFromModules<{
   planStripe: typeof planStripe;
   plans: typeof plans;
   posthog: typeof posthog;
-  "pushNotifications/payload": typeof pushNotifications_payload;
   "pushNotifications/access": typeof pushNotifications_access;
+  "pushNotifications/delivery": typeof pushNotifications_delivery;
+  "pushNotifications/dispatch": typeof pushNotifications_dispatch;
+  "pushNotifications/events": typeof pushNotifications_events;
+  "pushNotifications/payload": typeof pushNotifications_payload;
+  "pushNotifications/send": typeof pushNotifications_send;
   "pushNotifications/subscriptions": typeof pushNotifications_subscriptions;
+  "pushNotifications/testNotification": typeof pushNotifications_testNotification;
   "pushNotifications/validation": typeof pushNotifications_validation;
   quickReplies: typeof quickReplies;
   "rag/backfill": typeof rag_backfill;
@@ -1065,6 +1150,22 @@ declare const fullApi: ApiFromModules<{
   referralProgramConfig: typeof referralProgramConfig;
   referralRedemption: typeof referralRedemption;
   referrals: typeof referrals;
+  "schema/appointmentServices": typeof schema_appointmentServices;
+  "schema/calendarAvailabilityPreloads": typeof schema_calendarAvailabilityPreloads;
+  "schema/calendarEvents": typeof schema_calendarEvents;
+  "schema/commentAutomationDeliveries": typeof schema_commentAutomationDeliveries;
+  "schema/contactRequests": typeof schema_contactRequests;
+  "schema/conversationAnalyticsRefreshRequests": typeof schema_conversationAnalyticsRefreshRequests;
+  "schema/conversationLogs": typeof schema_conversationLogs;
+  "schema/conversations": typeof schema_conversations;
+  "schema/fileEntries": typeof schema_fileEntries;
+  "schema/inboxChatSearchDocuments": typeof schema_inboxChatSearchDocuments;
+  "schema/messages": typeof schema_messages;
+  "schema/topUpEntries": typeof schema_topUpEntries;
+  "schema/users": typeof schema_users;
+  "schema/validators": typeof schema_validators;
+  "schema/whatsappConnectionAttempts": typeof schema_whatsappConnectionAttempts;
+  "schema/whiteLabelPartnerDomains": typeof schema_whiteLabelPartnerDomains;
   serviceAvailabilityMigration: typeof serviceAvailabilityMigration;
   signedRequest: typeof signedRequest;
   stripe: typeof stripe;
@@ -1096,15 +1197,6 @@ declare const fullApi: ApiFromModules<{
   teamRoles: typeof teamRoles;
   teamStripePlanResolver: typeof teamStripePlanResolver;
   teams: typeof teams;
-  "pushNotifications/access": typeof pushNotifications_access;
-  "pushNotifications/schema": typeof pushNotifications_schema;
-  "pushNotifications/validation": typeof pushNotifications_validation;
-  "pushNotifications/subscriptions": typeof pushNotifications_subscriptions;
-  "pushNotifications/dispatch": typeof pushNotifications_dispatch;
-  "pushNotifications/events": typeof pushNotifications_events;
-  "pushNotifications/delivery": typeof pushNotifications_delivery;
-  "pushNotifications/send": typeof pushNotifications_send;
-  "pushNotifications/testNotification": typeof pushNotifications_testNotification;
   "telegramNotifications/config": typeof telegramNotifications_config;
   "telegramNotifications/dashboardOrigin": typeof telegramNotifications_dashboardOrigin;
   "telegramNotifications/dispatch": typeof telegramNotifications_dispatch;
@@ -1206,6 +1298,7 @@ declare const fullApi: ApiFromModules<{
   "whiteLabel/customerRoleRecords": typeof whiteLabel_customerRoleRecords;
   "whiteLabel/customerWorkspace": typeof whiteLabel_customerWorkspace;
   "whiteLabel/entitlementChange": typeof whiteLabel_entitlementChange;
+  "whiteLabel/organizationPermissions": typeof whiteLabel_organizationPermissions;
   "whiteLabel/partnerAgentModel": typeof whiteLabel_partnerAgentModel;
   "whiteLabel/partnerAuth": typeof whiteLabel_partnerAuth;
   "whiteLabel/partnerAuthGateway": typeof whiteLabel_partnerAuthGateway;
@@ -1275,28 +1368,10 @@ declare const fullApi: ApiFromModules<{
   workpool: typeof workpool;
   workspaceSetupChecklist: typeof workspaceSetupChecklist;
 }>;
-
-/**
- * A utility for referencing Convex functions in your app's public API.
- *
- * Usage:
- * ```js
- * const myFunctionReference = api.myModule.myFunction;
- * ```
- */
 export declare const api: FilterApi<
   typeof fullApi,
   FunctionReference<any, "public">
 >;
-
-/**
- * A utility for referencing Convex functions in your app's internal API.
- *
- * Usage:
- * ```js
- * const myFunctionReference = internal.myModule.myFunction;
- * ```
- */
 export declare const internal: FilterApi<
   typeof fullApi,
   FunctionReference<any, "internal">

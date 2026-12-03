@@ -3,19 +3,16 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 
 const inboxActionsSource = readFileSync(
-  fileURLToPath(new URL("./inboxActions.ts", import.meta.url)),
+  fileURLToPath(new URL("./inboxAiDelivery.ts", import.meta.url)),
   "utf8",
 );
 const inboxSource = readFileSync(
-  fileURLToPath(new URL("./inbox.ts", import.meta.url)),
+  fileURLToPath(new URL("./inboxReplyPersistence.ts", import.meta.url)),
   "utf8",
 );
 
 test("multi-message AI replies send media before any text parts", () => {
-  const sendFn = inboxActionsSource.slice(
-    inboxActionsSource.indexOf("export const internalSendAiReplyMessages"),
-    inboxActionsSource.indexOf("export const internalSendEscalationMessage"),
-  );
+  const sendFn = inboxActionsSource;
 
   expect(sendFn).toContain('content: ""');
   expect(sendFn).toContain("mediaSent = true");
@@ -25,12 +22,11 @@ test("multi-message AI replies send media before any text parts", () => {
 });
 
 test("AI reply worker persists text after channel delivery", () => {
-  const worker = inboxSource.slice(
-    inboxSource.indexOf("export const generateAiReplyWorker"),
-    inboxSource.indexOf("export const internalGetSendContext"),
-  );
+  const worker = inboxSource;
 
-  expect(worker.indexOf("internal.chat.inboxActions.internalSendAiReplyMessages")).toBeLessThan(
+  expect(
+    worker.indexOf("internal.chat.inboxActions.internalSendAiReplyMessages"),
+  ).toBeLessThan(
     worker.indexOf("internal.chat.inbox.internalPersistAiReplyMessages"),
   );
 });

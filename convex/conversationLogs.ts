@@ -1,6 +1,12 @@
+import { canViewConversation } from "./conversationVisibility";
 import { v } from "convex/values";
 import { Workpool } from "@convex-dev/workpool";
-import { internalAction, internalMutation, query, type MutationCtx } from "./_generated/server";
+import {
+  internalAction,
+  internalMutation,
+  query,
+  type MutationCtx,
+} from "./_generated/server";
 import { type Id } from "./_generated/dataModel";
 import { getUserByWorkosId } from "./teamHelpers";
 import { getAuthContext } from "./authUtils";
@@ -8,9 +14,12 @@ import { components, internal } from "./_generated/api";
 import { recordHumanEscalationFact } from "./agentOverviewAggregates";
 
 // Initialize the Workpool for asynchronous logging
-export const conversationLogPool = new Workpool(components.conversationLogWorkpool, {
-  maxParallelism: 5,
-});
+export const conversationLogPool = new Workpool(
+  components.conversationLogWorkpool,
+  {
+    maxParallelism: 5,
+  },
+);
 
 export async function logConversationEvent(
   ctx: MutationCtx,
@@ -41,7 +50,7 @@ export async function logConversationEvent(
       agentId?: Id<"agents">;
     };
     metadata?: unknown;
-  }
+  },
 ) {
   let actorType: "user" | "ai" | "system" = args.actor?.type ?? "system";
   let actorName = args.actor?.name;
@@ -55,7 +64,7 @@ export async function logConversationEvent(
         actorType = "user";
         actorUserId = identity.subject;
         actorName = identity.name ?? identity.email ?? "User";
-        
+
         // Try to look up custom user db display name if possible
         const user = await getUserByWorkosId(ctx, identity.subject);
         if (user) {
@@ -85,7 +94,7 @@ export async function logConversationEvent(
         agentId: actorAgentId,
       },
       metadata: args.metadata,
-    }
+    },
   );
 }
 
@@ -162,7 +171,9 @@ export const logEvent = internalMutation({
   handler: async (ctx, args) => {
     const conversation = await ctx.db.get(args.conversationId);
     if (!conversation) {
-      console.error(`Conversation ${args.conversationId} not found, skipping log.`);
+      console.error(
+        `Conversation ${args.conversationId} not found, skipping log.`,
+      );
       return;
     }
 
@@ -178,7 +189,10 @@ export const logEvent = internalMutation({
       metadata: args.metadata,
       performedAt: now,
     });
-    if (args.action === "escalation_raised" && args.actor.agentId !== undefined) {
+    if (
+      args.action === "escalation_raised" &&
+      args.actor.agentId !== undefined
+    ) {
       await recordHumanEscalationFact(ctx, {
         conversation,
         agentId: args.actor.agentId,
@@ -186,22 +200,22 @@ export const logEvent = internalMutation({
         timestamp: now,
       });
     }
-  }
+  },
 });
 
 export const listByConversation = query({
   args: { conversationId: v.id("conversations") },
   handler: async (ctx, args) => {
-    const { orgId } = await getAuthContext(ctx);
+    await getAuthContext(ctx);
     const conv = await ctx.db.get(args.conversationId);
-    if (conv === null || conv.orgId !== orgId) {
+    if (conv === null || !(await canViewConversation(ctx, conv))) {
       return [];
     }
 
     const logs = await ctx.db
       .query("conversationLogs")
       .withIndex("by_conversationId_and_performedAt", (q) =>
-        q.eq("conversationId", args.conversationId)
+        q.eq("conversationId", args.conversationId),
       )
       .order("desc")
       .take(100);

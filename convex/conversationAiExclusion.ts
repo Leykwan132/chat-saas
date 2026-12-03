@@ -1,3 +1,4 @@
+import { canViewConversation } from "./conversationVisibility";
 import { v } from "convex/values";
 import { mutation } from "./triggers";
 import { getAuthContext } from "./authUtils";
@@ -15,7 +16,7 @@ export const setExcluded = mutation({
     const conversation = await ctx.db.get(args.conversationId);
     if (
       !conversation ||
-      conversation.orgId !== orgId ||
+      !(await canViewConversation(ctx, conversation)) ||
       ((!orgId || orgId === "personal") && conversation.userId !== userId)
     )
       throw new Error("Conversation not found");

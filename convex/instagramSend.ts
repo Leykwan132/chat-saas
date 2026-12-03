@@ -1,11 +1,10 @@
+import { Permission } from "../shared/permissions";
 import { v } from "convex/values";
-import {
-  action,
-  internalQuery,
-} from "./_generated/server";
+import { action, internalQuery } from "./_generated/server";
 import { internalMutation } from "./triggers";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
+import { assertConversationVisibleForAction } from "./conversationVisibility";
 import { getAuthContext } from "./authUtils";
 import { instagramMessagingUrl } from "./instagramApi";
 
@@ -33,10 +32,12 @@ export const sendText = action({
     conversationId: v.id("conversations"),
     content: v.string(),
   },
-  handler: async (
-    ctx,
-    args,
-  ): Promise<{ externalId: string | undefined }> => {
+  handler: async (ctx, args): Promise<{ externalId: string | undefined }> => {
+    await assertConversationVisibleForAction(
+      ctx,
+      args.conversationId,
+      Permission.CHATS_REPLY,
+    );
     const { orgId, userId } = await getAuthContext(ctx);
     const trimmed = args.content.trim();
     if (!trimmed) {
@@ -44,7 +45,9 @@ export const sendText = action({
     }
     const bytes = new TextEncoder().encode(trimmed).length;
     if (bytes > 1000) {
-      throw new Error("Instagram text messages must be 1000 bytes or less (UTF-8)");
+      throw new Error(
+        "Instagram text messages must be 1000 bytes or less (UTF-8)",
+      );
     }
 
     const ctxData: SendContext | null = await ctx.runQuery(

@@ -1,3 +1,4 @@
+import { canViewConversation } from "./conversationVisibility";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Id, TableNames } from "./_generated/dataModel";
@@ -31,7 +32,9 @@ async function deleteConversationPage(
 
   const batch = await ctx.db
     .query("inboundMediaBatches")
-    .withIndex("by_conversationId", (q) => q.eq("conversationId", conversationId))
+    .withIndex("by_conversationId", (q) =>
+      q.eq("conversationId", conversationId),
+    )
     .first();
   if (batch) {
     const items = await ctx.db
@@ -45,55 +48,73 @@ async function deleteConversationPage(
 
   const facts = await ctx.db
     .query("conversationAnalyticsFacts")
-    .withIndex("by_conversationId", (q) => q.eq("conversationId", conversationId))
+    .withIndex("by_conversationId", (q) =>
+      q.eq("conversationId", conversationId),
+    )
     .take(PAGE_SIZE);
   if (await deleteRows(ctx, facts)) return true;
 
   const refreshRequests = await ctx.db
     .query("conversationAnalyticsRefreshRequests")
-    .withIndex("by_conversationId", (q) => q.eq("conversationId", conversationId))
+    .withIndex("by_conversationId", (q) =>
+      q.eq("conversationId", conversationId),
+    )
     .take(PAGE_SIZE);
   if (await deleteRows(ctx, refreshRequests)) return true;
 
   const dirtyRequests = await ctx.db
     .query("conversationAnalyticsDirtyRequests")
-    .withIndex("by_conversationId", (q) => q.eq("conversationId", conversationId))
+    .withIndex("by_conversationId", (q) =>
+      q.eq("conversationId", conversationId),
+    )
     .take(PAGE_SIZE);
   if (await deleteRows(ctx, dirtyRequests)) return true;
 
   const projectionStates = await ctx.db
     .query("conversationAnalyticsProjectionStates")
-    .withIndex("by_conversationId", (q) => q.eq("conversationId", conversationId))
+    .withIndex("by_conversationId", (q) =>
+      q.eq("conversationId", conversationId),
+    )
     .take(PAGE_SIZE);
   if (await deleteRows(ctx, projectionStates)) return true;
 
   const topicAssignments = await ctx.db
     .query("conversationTopicAssignments")
-    .withIndex("by_conversationId", (q) => q.eq("conversationId", conversationId))
+    .withIndex("by_conversationId", (q) =>
+      q.eq("conversationId", conversationId),
+    )
     .take(PAGE_SIZE);
   if (await deleteRows(ctx, topicAssignments)) return true;
 
   const timers = await ctx.db
     .query("workflowFollowUpTimers")
-    .withIndex("by_conversationId", (q) => q.eq("conversationId", conversationId))
+    .withIndex("by_conversationId", (q) =>
+      q.eq("conversationId", conversationId),
+    )
     .take(PAGE_SIZE);
   if (await deleteRows(ctx, timers)) return true;
 
   const sessions = await ctx.db
     .query("appointmentBookingSessions")
-    .withIndex("by_conversationId", (q) => q.eq("conversationId", conversationId))
+    .withIndex("by_conversationId", (q) =>
+      q.eq("conversationId", conversationId),
+    )
     .take(PAGE_SIZE);
   if (await deleteRows(ctx, sessions)) return true;
 
   const batches = await ctx.db
     .query("appointmentBookingBatches")
-    .withIndex("by_conversationId", (q) => q.eq("conversationId", conversationId))
+    .withIndex("by_conversationId", (q) =>
+      q.eq("conversationId", conversationId),
+    )
     .take(PAGE_SIZE);
   if (await deleteRows(ctx, batches)) return true;
 
   const updateBatches = await ctx.db
     .query("appointmentBookingUpdateBatches")
-    .withIndex("by_conversationId", (q) => q.eq("conversationId", conversationId))
+    .withIndex("by_conversationId", (q) =>
+      q.eq("conversationId", conversationId),
+    )
     .take(PAGE_SIZE);
   if (await deleteRows(ctx, updateBatches)) return true;
 
@@ -107,7 +128,9 @@ async function deleteConversationPage(
 
   const searchDocuments = await ctx.db
     .query("inboxMessageSearchDocuments")
-    .withIndex("by_conversationId", (q) => q.eq("conversationId", conversationId))
+    .withIndex("by_conversationId", (q) =>
+      q.eq("conversationId", conversationId),
+    )
     .take(PAGE_SIZE);
   return await deleteRows(ctx, searchDocuments);
 }
@@ -120,7 +143,11 @@ export const purge = internalMutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     if (await deleteConversationPage(ctx, args.conversationId)) {
-      await ctx.scheduler.runAfter(0, internal.conversationDeletion.purge, args);
+      await ctx.scheduler.runAfter(
+        0,
+        internal.conversationDeletion.purge,
+        args,
+      );
       return null;
     }
     await deleteConversationAgentThread(ctx, args.threadId);
@@ -132,9 +159,12 @@ export const remove = mutation({
   args: { conversationId: v.id("conversations") },
   returns: v.null(),
   handler: async (ctx, args) => {
-    const { orgId } = await getAuthContext(ctx);
+    await getAuthContext(ctx);
     const conversation = await ctx.db.get(args.conversationId);
-    if (conversation === null || conversation.orgId !== orgId) {
+    if (
+      conversation === null ||
+      !(await canViewConversation(ctx, conversation))
+    ) {
       throw new Error("Conversation not found");
     }
     await ctx.scheduler.runAfter(0, internal.conversationDeletion.purge, {

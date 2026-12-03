@@ -1,3 +1,4 @@
+import { canViewConversation } from "./conversationVisibility";
 import { notifyPushEscalation } from "./pushNotifications/events";
 import { v } from "convex/values";
 import { mutation } from "./triggers";
@@ -18,6 +19,7 @@ async function escalationAccess(
   const isPersonal = !auth.orgId || auth.orgId === "personal";
   if (
     !conversation ||
+    !(await canViewConversation(ctx, conversation)) ||
     (isPersonal
       ? (conversation.orgId !== "" && conversation.orgId !== "personal") ||
         conversation.userId !== auth.userId

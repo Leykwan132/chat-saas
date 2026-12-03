@@ -2,15 +2,12 @@
 
 # Snapshot
 
-- 2026-12-02 [USER] Fix failing CI on PR #237. [TOOL] Cloudflare Workers build 7166b3d2 failed with TS2322 in SendTestNotificationButton.test.tsx:5: cleanup returned VitestUtils instead of void. [CODE] Changed afterEach callback to block body with no return. Fix pushed as commit `227e7101` to PR #237. Scoped formatting, 7 focused tests and local production build passed; remote kilobot Workers build f702f17c passed. Both remote kilobot and kilobot-docs Workers builds now pass; no customer-facing behavior change or changelog entry.
-
-- 2026-12-01 [USER] Goal: create a PR for graceful handling of the push-test 15-second cooldown; user believes the cooldown was the reported partner issue. Auth handover investigation is separate and no auth changes are requested.
-- 2026-12-01 [CODE] Test mutation returns `{ status: "queued" | "cooldown", retryAt }` instead of throwing for cooldown. Owned-device settings expose retry time; shared test button disables with a countdown, survives reopen through server state, and reports a stale/racing cooldown informationally. Auth/device authorization failures remain enforced.
-- 2026-12-01 [TOOL] Regression failed on old return value, then 7 focused suites / 23 tests passed; scoped Node22 Prettier write/check and diff check passed. Checks cover cooldown, no duplicate queue, expiry boundary and preserved auth. Development sync completed against outstanding-rabbit-215; production availability UNCONFIRMED, no changelog entry.
-- 2026-12-01 [TOOL] Prod log investigation: unauthenticated agents/team/interface queries at 01:31:30.796Z followed partner sign-in and recovered immediately. Successful test at 01:31:48.686Z preceded authenticated cooldown rejections at 01:31:53.819Z and 01:31:57.995Z. Cooldown did not log the user out. Logs `.context/push-auth-prod-logs.jsonl`.
-- 2026-12-01 [TOOL] Previous PR #236 is merged. Current branch is `Leykwan132/sidebar-exclude-ai-reply-v1` at origin/main; cooldown fix is ready for PR. Local Vite uses original http://localhost:5173/; gitignored env points at dev `outstanding-rabbit-215`. Production unchanged.
-- 2026-11-30 [CODE] Earlier merged scope: chat Exclude/Include below Pin; hidden AI controls for excluded chats; dashboard/focus notification settings; help in account submenu; no focus copy button; sample notifications removed. A live notification feed is not implemented.
-- 2026-12-01 [TOOL] PR #237 opened: https://github.com/Leykwan132/chat-saas/pull/237; implementation commit `3997983e`. Review found no functional issues. Next: PR review/merge. Open questions: none. Browser automation unavailable.
+- 2026-12-03 [USER] Goal: merge origin/main into the current partner-role-chat-access branch, resolve conflicts, commit and push. [TOOL] Remote main is ef33c882 (PR #237); only CONTINUITY.md conflicted. Notification cooldown code merged cleanly. Now: merge resolution complete, both workstreams preserved; 7 focused suites /24 tests passed. Next: PR #238 review. Open questions: none.
+- 2026-12-02 [USER] Approved per-customer-organization Admin/Member permission table, including opt-in assigned-only member chat visibility; ordinary Kilobot org behavior unchanged. [CODE] Implemented Partner Programme → Customers → Roles & permissions, partner ownership/grant validation, backend inbox/search/direct read/write/counter enforcement, customer/calendar/push privacy guards and partner-only reply/assignment/tag checks. [TOOL] 65 access tests pass; full TypeScript and scoped formatting pass. Full run had 2,747 passing tests, eight unchanged-HEAD failures and one personal-timer compatibility regression subsequently fixed and retested. Now: PR #238 created (https://github.com/Leykwan132/chat-saas/pull/238), implementation commit 92af49e9; unreleased, not deployed. Next: PR review/release; production date UNCONFIRMED, no changelog entry. Open questions: none.
+- 2026-12-02 [USER] Goal: audit assigned-chat-only RBAC for partner-created accounts. [CODE] Partner auth resolves owner/admin/member permissions from the signed organization's team settings (`convex/authUtils.ts`). Inbox list (`convex/inboxSummaryQueries.ts`) and message read (`convex/chat/inbox.ts`) scope by organization, without human-assignee restriction. Assigned-to-me is an optional client filter (`src/pages/ChatsPage.tsx`). Partner role control only supports owner/admin/member; custom WorkOS role actions exist but current access resolution maps other membership roles to member. Audit only; no customer-facing change or changelog entry. Next: report findings; production runtime UNCONFIRMED.
+- 2026-12-03 [TOOL] Incoming main PR #237 handles the push-test 15-second cooldown with queued/cooldown results, persistent retry time and countdown button; device/auth authorization remains enforced. Its CI cleanup-return fix was 227e7101; remote app/docs Workers builds passed. Production availability UNCONFIRMED.
+- 2026-12-01 [TOOL] Prior production investigation found transient unauthenticated queries recovered after sign-in; subsequent cooldown rejections were authenticated and did not log users out. Evidence on originating workspace: `.context/push-auth-prod-logs.jsonl`.
+- 2026-11-30 [TOOL] Prior inbox/header work is merged as PR #236; live notification feed is not implemented. Historical local server/env state is not reverified in this merge.
 
 # Decisions
 
@@ -81,14 +78,18 @@
 
 # Working set
 
-- 2026-11-30 [CODE] `src/components/notifications/NotificationButton.tsx`, `src/layouts/DashboardLayout.tsx`, `src/layouts/InboxFocusLayout.tsx`, `src/layouts/InboxFocusLayout.test.tsx`.
-
-- 2026-11-30 [CODE] `src/components/ChatRow.tsx`, `src/pages/ChatsPage.tsx`, `src/components/inbox/InboxSearchResults.tsx`.
-- 2026-11-30 [CODE] `src/components/inbox/ConversationAiExclusionMenuItem.tsx`, `src/components/inbox/useConversationAiExclusion.ts`, `src/components/inbox/ConversationAiExclusion.tsx`.
-- 2026-11-30 [CODE] `src/components/inbox/InboxChatAiControl.tsx`, `src/components/inbox/InboxChatAiControl.test.tsx`, `src/components/inbox/ConversationAiExclusionMenuItem.test.tsx`.
-- 2026-11-30 [CODE] `convex/inboxHandling.ts`, `convex/inboxHandlingValidators.ts`, `convex/inboxHandling.test.ts`.
+- 2026-12-02 [CODE] `src/components/partner/PartnerOrganizationPermissions.tsx`, `PartnerPermissionTable.tsx`, `PartnerCustomersTab.tsx`, `shared/partnerPermissions.ts`.
+- 2026-12-02 [CODE] `convex/whiteLabel/organizationPermissions.ts`, `convex/conversationVisibility.ts`, `convex/inboxVisibility.ts`, `convex/schema/`.
+- 2026-12-02 [CODE] `convex/conversation{InboxLists,ReadState,Assignment,EscalationResolution}.ts`, `convex/chat/inbox*.ts`, `convex/customerRecords/`.
+- 2026-12-02 [CODE] `convex/calendarConversationVisibility.ts`, `convex/pushNotifications/conversationAccess.ts`; design/plan: `docs/superpowers/{specs,plans}/2026-12-02-partner-permissions*`.
 
 # Receipts
+
+- 2026-12-03 [TOOL] Merged origin/main ef33c882 (PR #237) into partner-role-chat-access. Only ledger conflicted; combined both histories. Node22: 7 notification/partner suites,24 tests passed; scoped Prettier and diff checks passed. No new customer-facing change beyond existing PR scopes; no release entry.
+
+- 2026-12-02 [TOOL] Final: 15 suites /65 access tests passed (`.context/partner-final-access-tests.log`); `tsc -b` exit0 (`.context/partner-final-types.log`); all104 task code files formatted/checked and <=300 lines; diff check passed. Full run773 suites/2747 tests passed,9 failures: eight reproduced on unchanged HEAD (`.context/partner-baseline-vitest.log`); personal sentinel timer compatibility fixed and28 compatibility tests passed. Schema export equivalence and original API export preservation checked. No deploy/PR/branch rename.
+
+- 2026-12-02 [TOOL] Node22 dependencies installed with bun frozen lockfile. Partner configuration/inbox/helper focused tests passed (20 initially, expanded later). Bundled schema export comparison proves modular split exactly preserves schema plus intended optional restriction/two indexes. Static codegen needed components binding preserved; no deployment performed.
 
 - 2026-12-01 [TOOL] Cooldown PR validation: Node22 scoped Prettier write/check, diff check and 7 focused suites / 23 tests passed. Tests cover normal cooldown response, no duplicate queue, countdown/busy states, exact expiry boundary and preserved authentication. Dev backend synced; no production changelog entry because production availability is UNCONFIRMED.
 - 2026-11-30 [TOOL] PR checks: Node22, scoped format/check and diff check passed. 7 focused suites / 22 tests passed; Docs 63 passed. Full npm test: 760 suites / 2,704 tests passed, 10 failures. Fixed stale docsLinks support reference; Telegram passes with APP_BASE_URL=https://chat.example.com. Other 8 failures reproduced on unchanged HEAD/main in temporary baseline snapshot. Logs: `.context/pr-{validation,focused-validation,baseline-validation,docs-validation,telegram-validation}.log`. Review found no functional bugs.

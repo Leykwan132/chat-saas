@@ -7,7 +7,8 @@ import { v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
 import { query, internalMutation, type MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
-import { getAuthContext } from "./authUtils";
+import { getConversationVisibility } from "./conversationVisibility";
+import { assignedInboxCountScope } from "./inboxVisibility";
 
 function scopeKeys(summary: Doc<"inboxConversationSummaries"> | null) {
   if (!summary?.isChannelConnected || summary.status !== "requires_user_input")
@@ -16,10 +17,15 @@ function scopeKeys(summary: Doc<"inboxConversationSummaries"> | null) {
     !summary.orgId || summary.orgId === "personal"
       ? ["user", summary.userId, summary.orgId]
       : ["org", summary.orgId];
-  return [
-    JSON.stringify(scope),
-    JSON.stringify([...scope, summary.assignedAgentId]),
-  ];
+  const scopes = [scope, [...scope, summary.assignedAgentId]];
+  if (summary.orgId && summary.orgId !== "personal" && summary.assignedUserId) {
+    const assignedScope = assignedInboxCountScope(
+      summary.orgId,
+      summary.assignedUserId,
+    );
+    scopes.push(assignedScope, [...assignedScope, summary.assignedAgentId]);
+  }
+  return scopes.map((value) => JSON.stringify(value));
 }
 
 export async function syncEscalationCount(
@@ -67,14 +73,25 @@ export const getForCurrentOrg = query({
   args: { agentId: v.optional(v.id("agents")) },
   returns: v.union(v.number(), v.null()),
   handler: async (ctx, args) => {
-    const { orgId, userId } = await getAuthContext(ctx);
+    const visibility = await getConversationVisibility(ctx);
+    if (visibility.canRead === false) return 0;
+    const { orgId, userId, assignedUserId } = visibility;
     const ready = await ctx.db
       .query("inboxEscalationCounts")
-      .withIndex("by_scopeKey", (q) => q.eq("scopeKey", "backfill-complete"))
+      .withIndex("by_scopeKey", (q) =>
+        q.eq(
+          "scopeKey",
+          assignedUserId === undefined
+            ? "backfill-complete"
+            : "assigned-backfill-complete",
+        ),
+      )
       .unique();
     if (!ready) return null;
     const scope =
-      !orgId || orgId === "personal" ? ["user", userId, orgId] : ["org", orgId];
+      assignedUserId !== undefined
+        ? assignedInboxCountScope(orgId, assignedUserId)
+        : inboxCountScope(orgId, userId);
     const scopeKey = JSON.stringify(
       args.agentId === undefined ? scope : [...scope, args.agentId],
     );
@@ -120,6 +137,17 @@ export const backfill = internalMutation({
           scopeKey: "sidebar-backfill-complete",
           count: 0,
         });
+      const assignedReady = await ctx.db
+        .query("inboxEscalationCounts")
+        .withIndex("by_scopeKey", (q) =>
+          q.eq("scopeKey", "assigned-backfill-complete"),
+        )
+        .unique();
+      if (!assignedReady)
+        await ctx.db.insert("inboxEscalationCounts", {
+          scopeKey: "assigned-backfill-complete",
+          count: 0,
+        });
       const snapshotReady = await ctx.db
         .query("inboxEscalationCounts")
         .withIndex("by_scopeKey", (q) =>
@@ -153,15 +181,25 @@ export const getSidebarCounts = query({
     }),
   ),
   handler: async (ctx, args) => {
-    const { orgId, userId } = await getAuthContext(ctx);
+    const visibility = await getConversationVisibility(ctx);
+    if (visibility.canRead === false) return null;
+    const { orgId, userId, assignedUserId } = visibility;
     const ready = await ctx.db
       .query("inboxEscalationCounts")
       .withIndex("by_scopeKey", (q) =>
-        q.eq("scopeKey", "sidebar-backfill-complete"),
+        q.eq(
+          "scopeKey",
+          assignedUserId === undefined
+            ? "sidebar-backfill-complete"
+            : "assigned-backfill-complete",
+        ),
       )
       .unique();
     if (!ready) return null;
-    const scope = inboxCountScope(orgId, userId);
+    const scope =
+      assignedUserId === undefined
+        ? inboxCountScope(orgId, userId)
+        : assignedInboxCountScope(orgId, assignedUserId);
     const prefix = sidebarCountPrefix(
       args.agentId === undefined ? scope : [...scope, args.agentId],
     );

@@ -1,11 +1,10 @@
+import { Permission } from "../shared/permissions";
 import { v } from "convex/values";
-import {
-  action,
-  internalQuery,
-} from "./_generated/server";
+import { action, internalQuery } from "./_generated/server";
 import { internalMutation } from "./triggers";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
+import { assertConversationVisibleForAction } from "./conversationVisibility";
 import { getAuthContext } from "./authUtils";
 
 const DEFAULT_GRAPH_VERSION = "v25.0";
@@ -23,17 +22,21 @@ export const sendText = action({
     conversationId: v.id("conversations"),
     content: v.string(),
   },
-  handler: async (
-    ctx,
-    args,
-  ): Promise<{ externalId: string | undefined }> => {
+  handler: async (ctx, args): Promise<{ externalId: string | undefined }> => {
+    await assertConversationVisibleForAction(
+      ctx,
+      args.conversationId,
+      Permission.CHATS_REPLY,
+    );
     const { orgId, userId } = await getAuthContext(ctx);
     const trimmed = args.content.trim();
     if (!trimmed) {
       throw new Error("Cannot send an empty message");
     }
     if ([...trimmed].length > 2000) {
-      throw new Error("Messenger text messages must be 2000 characters or less");
+      throw new Error(
+        "Messenger text messages must be 2000 characters or less",
+      );
     }
 
     const ctxData: SendContext | null = await ctx.runQuery(

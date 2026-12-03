@@ -1,3 +1,4 @@
+import { canViewConversation } from "./conversationVisibility";
 import { v } from "convex/values";
 import { mutation, internalMutation } from "./triggers";
 import { internal } from "./_generated/api";
@@ -44,6 +45,7 @@ export const set = mutation({
     const personal = !auth.orgId || auth.orgId === "personal";
     if (
       !conversation ||
+      !(await canViewConversation(ctx, conversation)) ||
       (personal
         ? (!!conversation.orgId && conversation.orgId !== "personal") ||
           conversation.userId !== auth.userId
