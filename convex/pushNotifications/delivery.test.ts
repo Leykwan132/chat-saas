@@ -105,22 +105,39 @@ test("expired push endpoints remove every subscription for that device", async (
   expect(await t.run((ctx) => ctx.db.get(subscriptionId))).toBeNull();
 });
 
-test("test notifications are queued and rate limited", async () => {
+test("test cooldown returns a retry time without throwing or queuing duplicates", async () => {
   const enqueue = vi
     .spyOn(telegramNotificationWorkpool, "enqueueAction")
     .mockResolvedValue("work" as never);
   const { owner, agentId } = await pushFixture();
-  await owner.mutation(api.pushNotifications.testNotification.send, {
-    agentId,
-    origin,
-    endpoint,
+  const now = Date.now();
+  const clock = vi.spyOn(Date, "now").mockReturnValue(now);
+  const args = { agentId, origin, endpoint };
+  const first = await owner.mutation(
+    api.pushNotifications.testNotification.send,
+    args,
+  );
+  expect(first).toEqual({ status: "queued", retryAt: now + 15_000 });
+  clock.mockReturnValue(now + 5_000);
+  await expect(
+    owner.mutation(api.pushNotifications.testNotification.send, args),
+  ).resolves.toEqual({
+    status: "cooldown",
+    retryAt: now + 15_000,
   });
   expect(enqueue).toHaveBeenCalledTimes(1);
+  const settings = await owner.query(
+    api.pushNotifications.subscriptions.getForAgent,
+    args,
+  );
+  expect(settings.testRetryAt).toBe(now + 15_000);
+  await expect(owner.query(api.agents.list, {})).resolves.toHaveLength(1);
+  clock.mockReturnValue(now + 15_000);
   await expect(
-    owner.mutation(api.pushNotifications.testNotification.send, {
-      agentId,
-      origin,
-      endpoint,
-    }),
-  ).rejects.toThrow("Wait 15 seconds");
+    owner.mutation(api.pushNotifications.testNotification.send, args),
+  ).resolves.toEqual({
+    status: "queued",
+    retryAt: now + 30_000,
+  });
+  expect(enqueue).toHaveBeenCalledTimes(2);
 });

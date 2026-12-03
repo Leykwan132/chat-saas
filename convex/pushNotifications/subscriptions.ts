@@ -47,6 +47,10 @@ export const getForAgent = query({
       lastDelivery: lastDelivery
         ? { status: lastDelivery.status, statusCode: lastDelivery.statusCode }
         : null,
+      testRetryAt:
+        owned && device.lastTestAt !== undefined
+          ? device.lastTestAt + 15_000
+          : null,
       needsNewSubscription: Boolean(device && !owned),
       configured,
       publicKey: configured ? process.env.WEB_PUSH_PUBLIC_KEY! : null,

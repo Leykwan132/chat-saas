@@ -5,7 +5,10 @@ import { queuePushDelivery } from "./dispatch";
 
 export const send = mutation({
   args: { agentId: v.id("agents"), origin: v.string(), endpoint: v.string() },
-  returns: v.null(),
+  returns: v.object({
+    status: v.union(v.literal("queued"), v.literal("cooldown")),
+    retryAt: v.number(),
+  }),
   handler: async (ctx, args) => {
     const { auth } = await subscriptionAccess(ctx, args.agentId, args.origin);
     const device = await ctx.db
@@ -18,8 +21,10 @@ export const send = mutation({
       device.origin !== args.origin
     )
       throw new Error("Device not found");
-    if (device.lastTestAt && Date.now() - device.lastTestAt < 15000)
-      throw new Error("Wait 15 seconds before sending another test");
+    const now = Date.now();
+    const retryAt = (device.lastTestAt ?? 0) + 15_000;
+    if (device.lastTestAt !== undefined && now < retryAt)
+      return { status: "cooldown" as const, retryAt };
     const subscription = await ctx.db
       .query("pushAgentSubscriptions")
       .withIndex("by_deviceId_and_agentId", (q) =>
@@ -28,7 +33,6 @@ export const send = mutation({
       .unique();
     if (!subscription?.enabled || !subscription.kinds.length)
       throw new Error("Enable at least one notification type first");
-    const now = Date.now();
     await ctx.db.patch(device._id, { lastTestAt: now });
     await queuePushDelivery(ctx, subscription._id, {
       kind: subscription.kinds[0],
@@ -37,6 +41,6 @@ export const send = mutation({
       body: "Push notifications are connected on this device.",
       path: `/dashboard/${args.agentId}/notifications`,
     });
-    return null;
+    return { status: "queued" as const, retryAt: now + 15_000 };
   },
 });

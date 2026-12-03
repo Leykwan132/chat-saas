@@ -1,7 +1,7 @@
 import type { Id } from "../../../convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { toast } from "sonner";
+import { SendTestNotificationButton } from "./SendTestNotificationButton";
 import { usePushNotificationSettings } from "./usePushNotificationSettings";
 
 export function PushNotificationsPanel({ agentId }: { agentId: Id<"agents"> }) {
@@ -70,19 +70,13 @@ export function PushNotificationsPanel({ agentId }: { agentId: Id<"agents"> }) {
               ? "Disable for this agent"
               : "Enable on this device"}
         </Button>
-        <Button
-          variant="outline"
-          className="h-auto min-h-12 w-full whitespace-normal px-6 py-3 text-sm"
-          disabled={busy || !enabled || !settings?.subscription?.kinds.length}
-          onClick={() =>
-            void perform(async () => {
-              await sendTest({ agentId, origin, endpoint: endpoint! });
-              toast.success("Test notification queued");
-            })
-          }
-        >
-          Send test notification
-        </Button>
+        <SendTestNotificationButton
+          disabled={!enabled || !settings?.subscription?.kinds.length}
+          busy={busy}
+          retryAt={settings?.testRetryAt ?? null}
+          perform={perform}
+          send={() => sendTest({ agentId, origin, endpoint: endpoint! })}
+        />
       </div>
       {eligibleOptions.map((option) => (
         <label
