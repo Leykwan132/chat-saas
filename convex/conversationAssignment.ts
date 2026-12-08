@@ -41,8 +41,10 @@ export async function setConversationAiEnabledHandler(
     throw new Error("Conversation not found");
   }
   const permissions = await permissionsForCurrentUser(ctx);
-  if (!permissions.includes(Permission.CHATS_ASSIGN))
-    throw new Error("Forbidden");
+  const requiredPermission = enabled
+    ? Permission.CHATS_ASSIGN
+    : Permission.CHATS_TAKEOVER;
+  if (!permissions.includes(requiredPermission)) throw new Error("Forbidden");
   const patch: Record<string, any> = {
     assignToAiAgent: enabled,
     updatedAt: Date.now(),
@@ -59,12 +61,18 @@ export async function setConversationLeadOwnerHandler(
   conversationId: Id<"conversations">,
   workosUserId: string,
 ) {
-  const { orgId } = await getAuthContext(ctx);
+  const { orgId, userId } = await getAuthContext(ctx);
   const conv = await ctx.db.get(conversationId);
   if (conv === null || !(await canViewConversation(ctx, conv))) {
     throw new Error("Conversation not found");
   }
   await assertPartnerConversationPermission(ctx, Permission.CHATS_ASSIGN);
+  if (
+    workosUserId !== userId &&
+    !(await permissionsForCurrentUser(ctx)).includes(Permission.CHATS_ASSIGN)
+  ) {
+    throw new Error("Forbidden");
+  }
 
   const team = await ctx.db
     .query("teams")

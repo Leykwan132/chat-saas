@@ -24,6 +24,7 @@ export const internalPersistHumanReply = internalMutation({
       ),
     ),
     clientIds: v.optional(v.array(v.string())),
+    preserveAiAssignment: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const conv = await ctx.db.get(args.conversationId);
@@ -128,7 +129,7 @@ export const internalPersistHumanReply = internalMutation({
       lastMessageAt: now,
       lastMessageSentByAi: false,
       unreadCount: 0,
-      assignToAiAgent: false,
+      ...(args.preserveAiAssignment ? {} : { assignToAiAgent: false }),
       updatedAt: now,
     };
     if (preview && preview.trim() !== "") {

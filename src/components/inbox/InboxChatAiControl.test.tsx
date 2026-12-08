@@ -23,7 +23,7 @@ test("scheduled resume replaces the robot and badge with a centered countdown ri
       <InboxChatAiControl
         chat={{
           id: "chat" as Id<"conversations">,
-          handling: "human",
+          aiRepliesEnabled: false,
           aiControlAvailable: true,
           aiResumeStartedAt: 0,
           aiResumeAt: 60_000,
@@ -43,7 +43,7 @@ test("active and paused controls describe the opposite action", () => {
   const active = renderToStaticMarkup(
     <TooltipProvider>
       <InboxChatAiControl
-        chat={{ id, handling: "ai", aiControlAvailable: true }}
+        chat={{ id, aiRepliesEnabled: true, aiControlAvailable: true }}
       />
     </TooltipProvider>,
   );
@@ -52,7 +52,7 @@ test("active and paused controls describe the opposite action", () => {
   const paused = renderToStaticMarkup(
     <TooltipProvider>
       <InboxChatAiControl
-        chat={{ id, handling: "human", aiControlAvailable: true }}
+        chat={{ id, aiRepliesEnabled: false, aiControlAvailable: true }}
       />
     </TooltipProvider>,
   );
@@ -61,7 +61,7 @@ test("active and paused controls describe the opposite action", () => {
   const unavailable = renderToStaticMarkup(
     <TooltipProvider>
       <InboxChatAiControl
-        chat={{ id, handling: "human", aiControlAvailable: false }}
+        chat={{ id, aiRepliesEnabled: false, aiControlAvailable: false }}
       />
     </TooltipProvider>,
   );
@@ -74,7 +74,7 @@ test("excluded chats show no AI control or resume countdown", () => {
       <InboxChatAiControl
         chat={{
           id: "chat" as Id<"conversations">,
-          handling: "human",
+          aiRepliesEnabled: false,
           aiControlAvailable: false,
           excludeFromAiReplies: true,
           aiResumeAt: Date.now() + 300_000,
