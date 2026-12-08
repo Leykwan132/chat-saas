@@ -1,27 +1,32 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
-import { useQuery } from 'convex/react';
-import { Check, ChevronDown, Plus, UserPlus, Building2, User } from 'lucide-react';
-import { toast } from 'sonner';
-import { api } from '../../convex/_generated/api';
-import type { Id } from '../../convex/_generated/dataModel';
-import { useActiveTeam } from '@/hooks/useActiveTeam';
-import { usePartnerManagedWorkspace } from '@/hooks/usePartnerManagedWorkspace';
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { useQuery } from "convex/react";
+import {
+  Briefcase,
+  Check,
+  ChevronDown,
+  Plus,
+  UserPlus,
+  Building2,
+  User,
+} from "lucide-react";
+import { toast } from "sonner";
+import { api } from "../../convex/_generated/api";
+import type { Id } from "../../convex/_generated/dataModel";
+import { useActiveTeam } from "@/hooks/useActiveTeam";
+import { usePartnerManagedWorkspace } from "@/hooks/usePartnerManagedWorkspace";
 
 type TeamType = {
   _id: string;
-  type: 'personal' | 'organizational';
+  type: "personal" | "organizational";
   name: string;
   workosOrgId?: string | null;
   isActive: boolean;
 };
-import { handleCreateTeamGate } from '@/lib/teamCreationGate';
-import { useUpgradeModal } from '@/components/upgradeModalContext';
-import { Spinner } from '@/components/ui/spinner';
-import {
-  BreadcrumbItem,
-  BreadcrumbPage,
-} from '@/components/ui/breadcrumb';
+import { handleCreateTeamGate } from "@/lib/teamCreationGate";
+import { useUpgradeModal } from "@/components/upgradeModalContext";
+import { Spinner } from "@/components/ui/spinner";
+import { BreadcrumbItem, BreadcrumbPage } from "@/components/ui/breadcrumb";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,10 +35,10 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from "@/components/ui/dropdown-menu";
 
 const teamMenuItemClassName =
-  'focus:bg-transparent data-[highlighted]:bg-transparent data-[highlighted]:text-foreground';
+  "focus:bg-transparent data-[highlighted]:bg-transparent data-[highlighted]:text-foreground";
 
 type TeamSwitcherProps = {
   settingsPath?: string;
@@ -58,22 +63,27 @@ export function TeamSwitcher({
 
   const [switchingTeamId, setSwitchingTeamId] = useState<string | null>(null);
 
-  const orgTeams = teams?.filter((team: TeamType) => team.type === 'organizational') ?? [];
-  const personalTeam = teams?.find((team: TeamType) => team.type === 'personal');
+  const orgTeams =
+    teams?.filter((team: TeamType) => team.type === "organizational") ?? [];
+  const personalTeam = teams?.find(
+    (team: TeamType) => team.type === "personal",
+  );
 
   const handleSwitchToPersonal = async () => {
     if (!personalTeam || isPersonal || switchingTeamId !== null) return;
 
-    setSwitchingTeamId('personal');
+    setSwitchingTeamId("personal");
     onTeamSwitchStart?.();
     try {
-      await switchTeam({ teamId: personalTeam._id as Id<'teams'> });
+      await switchTeam({ teamId: personalTeam._id as Id<"teams"> });
       onTeamSwitch?.();
       if (!onTeamSwitch) {
         setSwitchingTeamId(null);
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Could not switch workspace');
+      toast.error(
+        err instanceof Error ? err.message : "Could not switch workspace",
+      );
       onTeamSwitchFailed?.();
       setSwitchingTeamId(null);
     }
@@ -86,7 +96,7 @@ export function TeamSwitcher({
     onTeamSwitchStart?.();
     try {
       await switchTeam({
-        teamId: team._id as Id<'teams'>,
+        teamId: team._id as Id<"teams">,
         workosOrgId: team.workosOrgId,
       });
       onTeamSwitch?.();
@@ -94,7 +104,9 @@ export function TeamSwitcher({
         setSwitchingTeamId(null);
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Could not switch workspace');
+      toast.error(
+        err instanceof Error ? err.message : "Could not switch workspace",
+      );
       onTeamSwitchFailed?.();
       setSwitchingTeamId(null);
     }
@@ -105,10 +117,12 @@ export function TeamSwitcher({
       canCreateOrgTeam,
       () => {
         if (!settingsPath) {
-          navigate('/create-team');
+          navigate("/create-team");
           return;
         }
-        navigate(`/create-team?returnTo=${encodeURIComponent(`${settingsPath}?section=teams`)}`);
+        navigate(
+          `/create-team?returnTo=${encodeURIComponent(`${settingsPath}?section=teams`)}`,
+        );
       },
       navigate,
       settingsPath ? `${settingsPath}?section=plan` : undefined,
@@ -121,14 +135,15 @@ export function TeamSwitcher({
       if (settingsPath) {
         navigate(`${settingsPath}?section=teams`);
       } else {
-        toast.message('Switch to a shared team to invite people.');
+        toast.message("Switch to a shared team to invite people.");
       }
       return;
     }
 
     if (!settingsPath) {
       toast.message(
-        canInviteMembers?.reason ?? 'Upgrade this team&apos;s plan to invite people.',
+        canInviteMembers?.reason ??
+          "Upgrade this team&apos;s plan to invite people.",
       );
       return;
     }
@@ -158,7 +173,7 @@ export function TeamSwitcher({
             >
               {!activeTeam ? (
                 <span className="inline-block h-4 w-4 rounded-full bg-muted/40 animate-pulse shrink-0" />
-              ) : activeTeam.type === 'personal' ? (
+              ) : activeTeam.type === "personal" ? (
                 <User className="size-4 text-muted-foreground shrink-0" />
               ) : (
                 <Building2 className="size-4 text-muted-foreground shrink-0" />
@@ -166,8 +181,10 @@ export function TeamSwitcher({
               <BreadcrumbPage>
                 {!activeTeam ? (
                   <span className="inline-block h-4 w-20 rounded bg-muted/40 animate-pulse" />
+                ) : activeTeam.type === "personal" ? (
+                  "Personal"
                 ) : (
-                  activeTeam.type === 'personal' ? 'Personal' : activeTeam.name
+                  activeTeam.name
                 )}
               </BreadcrumbPage>
               <ChevronDown className="size-3.5 text-muted-foreground" />
@@ -178,14 +195,14 @@ export function TeamSwitcher({
             {personalTeam ? (
               <DropdownMenuItem
                 onSelect={() => void handleSwitchToPersonal()}
-                disabled={switchingTeamId === 'personal'}
+                disabled={switchingTeamId === "personal"}
                 className={teamMenuItemClassName}
               >
                 <div className="flex min-w-0 flex-1 items-center gap-2">
                   <User className="size-4 text-muted-foreground shrink-0" />
                   <span className="truncate text-sm">Personal</span>
                   {isPersonal ? (
-                    switchingTeamId === 'personal' ? (
+                    switchingTeamId === "personal" ? (
                       <Spinner className="size-4 shrink-0 ml-auto" />
                     ) : (
                       <Check className="size-4 shrink-0 text-primary ml-auto" />
@@ -217,7 +234,9 @@ export function TeamSwitcher({
                       >
                         <div className="flex min-w-0 flex-1 items-center gap-2">
                           <Building2 className="size-4 text-muted-foreground shrink-0" />
-                          <span className="truncate text-sm font-medium">{team.name}</span>
+                          <span className="truncate text-sm font-medium">
+                            {team.name}
+                          </span>
                           {team.isActive ? (
                             switchingTeamId === team._id ? (
                               <Spinner className="ml-auto size-4 shrink-0" />
@@ -233,19 +252,33 @@ export function TeamSwitcher({
               </>
             )}
 
-            {isPartnerManagedWorkspace === false ? (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={handleCreateTeam} className={teamMenuItemClassName}>
-                  <Plus className="mr-2 size-4" />
-                  Create a team
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={handleInvitePeople} className={teamMenuItemClassName}>
-                  <UserPlus className="mr-2 size-4" />
-                  Invite people
-                </DropdownMenuItem>
-              </>
-            ) : null}
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem asChild className={teamMenuItemClassName}>
+                <Link to="/workspace">
+                  <Briefcase className="mr-2 size-4" />
+                  Workspace
+                </Link>
+              </DropdownMenuItem>
+              {isPartnerManagedWorkspace === false ? (
+                <>
+                  <DropdownMenuItem
+                    onSelect={handleCreateTeam}
+                    className={teamMenuItemClassName}
+                  >
+                    <Plus className="mr-2 size-4" />
+                    Create a team
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={handleInvitePeople}
+                    className={teamMenuItemClassName}
+                  >
+                    <UserPlus className="mr-2 size-4" />
+                    Invite people
+                  </DropdownMenuItem>
+                </>
+              ) : null}
+            </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
       </BreadcrumbItem>
