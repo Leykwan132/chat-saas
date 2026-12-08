@@ -53,6 +53,7 @@ export async function withInboxHandling<
     ...summary,
     handling,
     aiControlAvailable,
+    aiRepliesEnabled: conversation.assignToAiAgent === true,
     excludeFromAiReplies: conversation.excludeFromAiReplies === true,
     lastReplyAuthor,
     aiResumeAt: resumeAt,

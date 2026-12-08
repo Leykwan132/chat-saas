@@ -9,7 +9,6 @@ import { useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { PiRobot } from "react-icons/pi";
 import type { Id } from "../../../convex/_generated/dataModel";
-import type { InboxHandling } from "../../../shared/inboxHandling";
 import { usePermissions } from "@/hooks/usePermissions";
 import { Permission } from "../../../shared/permissions";
 import { Spinner } from "@/components/ui/spinner";
@@ -20,7 +19,7 @@ export function InboxChatAiControl({
 }: {
   chat: {
     id: Id<"conversations">;
-    handling?: InboxHandling;
+    aiRepliesEnabled?: boolean;
     aiControlAvailable?: boolean;
     excludeFromAiReplies?: boolean;
     aiResumeAt?: number | null;
@@ -30,9 +29,10 @@ export function InboxChatAiControl({
   const { can } = usePermissions();
   const [busy, setBusy] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const active = chat.handling === "ai";
+  const active = chat.aiRepliesEnabled === true;
   const available =
-    chat.aiControlAvailable === true && can(Permission.CHATS_ASSIGN);
+    chat.aiControlAvailable === true &&
+    can(active ? Permission.CHATS_TAKEOVER : Permission.CHATS_ASSIGN);
   const label = active ? "Pause AI replies" : "Resume AI replies";
   if (chat.excludeFromAiReplies) return null;
   return (

@@ -15,6 +15,7 @@ type InboxConversationComposerProps = InboxReplyInputProps & {
   focusMode?: boolean;
   whatsappAction?: ReactNode;
   canTakeControl: boolean;
+  canHandToAi: boolean;
   takingControl: boolean;
   onTakeControl: () => void;
   onHandToAi?: () => void;
@@ -30,6 +31,7 @@ export function InboxConversationComposer({
   focusMode = false,
   whatsappAction,
   canTakeControl,
+  canHandToAi,
   takingControl,
   onTakeControl,
   onHandToAi,
@@ -84,7 +86,7 @@ export function InboxConversationComposer({
                 type="button"
                 variant="default"
                 size="sm"
-                disabled={!canTakeControl || takingControl || replyProps.busy}
+                disabled={!canHandToAi || takingControl || replyProps.busy}
                 onClick={onHandToAi}
                 className="min-h-9 gap-1.5 rounded-full bg-violet-700 px-3 text-xs font-semibold text-white hover:bg-violet-800 dark:bg-violet-600 dark:text-white dark:hover:bg-violet-500"
               >

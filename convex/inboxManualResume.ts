@@ -52,9 +52,11 @@ export const set = mutation({
         : conversation.orgId !== auth.orgId)
     )
       throw new Error("Conversation not found");
-    if (
-      !(await permissionsForCurrentUser(ctx)).includes(Permission.CHATS_ASSIGN)
-    )
+    const requiredPermission =
+      minutes > 0 && conversation.assignToAiAgent
+        ? Permission.CHATS_TAKEOVER
+        : Permission.CHATS_ASSIGN;
+    if (!(await permissionsForCurrentUser(ctx)).includes(requiredPermission))
       throw new Error("Forbidden");
     if (
       conversation.status === "closed" ||

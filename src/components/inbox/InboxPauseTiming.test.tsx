@@ -32,7 +32,7 @@ test("an active conversation offers a timed pause alongside immediate pause", ()
       <InboxChatAiControl
         chat={{
           id: "chat" as Id<"conversations">,
-          handling: "ai",
+          aiRepliesEnabled: true,
           aiControlAvailable: true,
         }}
       />

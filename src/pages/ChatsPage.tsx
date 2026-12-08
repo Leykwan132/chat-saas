@@ -723,6 +723,7 @@ export default function ChatsPage({
       lastReplyAuthor: conv.lastReplyAuthor,
       handling: conv.handling,
       aiControlAvailable: conv.aiControlAvailable,
+      aiRepliesEnabled: conv.aiRepliesEnabled,
       excludeFromAiReplies: conv.excludeFromAiReplies,
       aiResumeAt: conv.aiResumeAt,
       aiResumeStartedAt: conv.aiResumeStartedAt,
@@ -1761,8 +1762,9 @@ export default function ChatsPage({
                   selectedConversation.aiReplyAudienceEligible
                 }
                 canTakeControl={
-                  !threadDataLoading && can(Permission.CHATS_ASSIGN)
+                  !threadDataLoading && can(Permission.CHATS_TAKEOVER)
                 }
+                canHandToAi={!threadDataLoading && can(Permission.CHATS_ASSIGN)}
                 takingControl={assigneeSaving}
                 onTakeControl={() => setPauseDialogOpen(true)}
                 onHandToAi={() => setResumeDialogOpen(true)}
@@ -2679,7 +2681,7 @@ export default function ChatsPage({
           open={pauseDialogOpen}
           onOpenChange={setPauseDialogOpen}
           disabled={
-            !can(Permission.CHATS_ASSIGN) || !conversationDocMatchesSelection
+            !can(Permission.CHATS_TAKEOVER) || !conversationDocMatchesSelection
           }
         />
       )}

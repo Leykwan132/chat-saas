@@ -19,7 +19,7 @@ export async function manualEscalationFixture(personal = false) {
     if (!personal) await createPersonalTeamForUser(ctx, userId);
     const teamId = await ctx.db.insert("teams", {
       name: "Inbox",
-      memberPermissions: ["chats:read", "chats:assign"],
+      memberPermissions: ["chats:read", "chats:assign", "chats:takeover"],
       type: personal ? "personal" : "organizational",
       ownerId: userId,
       ...(personal ? {} : { workosOrgId: orgId }),

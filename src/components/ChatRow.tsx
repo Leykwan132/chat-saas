@@ -56,6 +56,7 @@ export type Chat = {
   lastReplyAuthor?: InboxReplyAuthor | null;
   handling?: InboxHandling;
   aiControlAvailable?: boolean;
+  aiRepliesEnabled?: boolean;
   excludeFromAiReplies?: boolean;
   aiResumeAt?: number | null;
   aiResumeStartedAt?: number | null;

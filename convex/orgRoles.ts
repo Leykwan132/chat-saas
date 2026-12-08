@@ -11,9 +11,18 @@ import {
 import {
   ALL_PERMISSION_SLUGS,
   PERMISSION_NAMES,
+  PERMISSION_DESCRIPTIONS,
+  Permission,
   mapFeatureAccessToPermissions,
 } from "../shared/permissions";
-import { type WorkOSRole, type WorkOSRoleList, type WorkOSPermission, type WorkOSPermissionList, workosRequest, getWorkOSApiKey } from "./workosClient";
+import {
+  type WorkOSRole,
+  type WorkOSRoleList,
+  type WorkOSPermission,
+  type WorkOSPermissionList,
+  workosRequest,
+  getWorkOSApiKey,
+} from "./workosClient";
 
 async function listEnvironmentPermissions() {
   const result = await workosRequest<WorkOSPermissionList>(
@@ -33,6 +42,23 @@ async function createEnvironmentPermission(args: {
   });
 }
 
+async function ensureTakeoverPermission() {
+  const exists = async () =>
+    (await listEnvironmentPermissions()).some(
+      (permission) => permission.slug === Permission.CHATS_TAKEOVER,
+    );
+  if (await exists()) return;
+  try {
+    await createEnvironmentPermission({
+      slug: Permission.CHATS_TAKEOVER,
+      name: PERMISSION_NAMES[Permission.CHATS_TAKEOVER],
+      description: PERMISSION_DESCRIPTIONS[Permission.CHATS_TAKEOVER],
+    });
+  } catch (error) {
+    if (!(await exists())) throw error;
+  }
+}
+
 async function listOrganizationRoles(workosOrgId: string) {
   const result = await workosRequest<WorkOSRoleList>(
     `/authorization/organizations/${workosOrgId}/roles`,
@@ -44,14 +70,17 @@ async function createOrganizationRole(
   workosOrgId: string,
   args: { slug: string; name: string; description: string },
 ) {
-  return await workosRequest<WorkOSRole>(`/authorization/organizations/${workosOrgId}/roles`, {
-    method: "POST",
-    body: JSON.stringify({
-      slug: args.slug,
-      name: args.name,
-      description: args.description,
-    }),
-  });
+  return await workosRequest<WorkOSRole>(
+    `/authorization/organizations/${workosOrgId}/roles`,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        slug: args.slug,
+        name: args.name,
+        description: args.description,
+      }),
+    },
+  );
 }
 
 async function setOrganizationRolePermissions(
@@ -84,7 +113,10 @@ export async function provisionOrganizationRoles(workosOrgId: string) {
             description: `Fine-grained permission for ${slug}`,
           });
         } catch (err) {
-          console.error(`Failed to create environment permission ${slug}:`, err);
+          console.error(
+            `Failed to create environment permission ${slug}:`,
+            err,
+          );
         }
       }
     }
@@ -111,8 +143,13 @@ export async function provisionOrganizationRoles(workosOrgId: string) {
 
     // Assign role-specific permissions mapped from feature defaults
     const defaultAccess = ROLE_FEATURE_ACCESS_DEFAULTS[definition.key];
-    const permissions = mapFeatureAccessToPermissions(definition.key, defaultAccess);
-    await setOrganizationRolePermissions(workosOrgId, role.slug, [...permissions]);
+    const permissions = mapFeatureAccessToPermissions(
+      definition.key,
+      defaultAccess,
+    );
+    await setOrganizationRolePermissions(workosOrgId, role.slug, [
+      ...permissions,
+    ]);
   }
 }
 
@@ -128,7 +165,11 @@ export const provisionOrganizationRolesAction = internalAction({
 export const syncOrganizationRolePermissionsAction = internalAction({
   args: {
     workosOrgId: v.string(),
-    roleKey: v.union(v.literal("owner"), v.literal("admin"), v.literal("member")),
+    roleKey: v.union(
+      v.literal("owner"),
+      v.literal("admin"),
+      v.literal("member"),
+    ),
     previousPermissions: v.array(v.string()),
     newPermissions: v.array(v.string()),
   },
@@ -136,8 +177,15 @@ export const syncOrganizationRolePermissionsAction = internalAction({
     const roleSlug = workosOrgRoleSlug(args.roleKey);
     const workos = new WorkOS(getWorkOSApiKey());
 
-    const toAdd = args.newPermissions.filter((p) => !args.previousPermissions.includes(p));
-    const toRemove = args.previousPermissions.filter((p) => !args.newPermissions.includes(p));
+    const toAdd = args.newPermissions.filter(
+      (p) => !args.previousPermissions.includes(p),
+    );
+    const toRemove = args.previousPermissions.filter(
+      (p) => !args.newPermissions.includes(p),
+    );
+
+    if (toAdd.includes(Permission.CHATS_TAKEOVER))
+      await ensureTakeoverPermission();
 
     // Remove permissions sequentially
     for (const p of toRemove) {
@@ -148,7 +196,10 @@ export const syncOrganizationRolePermissionsAction = internalAction({
           { permissionSlug: p },
         );
       } catch (err) {
-        console.error(`Failed to remove permission ${p} from role ${roleSlug} in org ${args.workosOrgId}:`, err);
+        console.error(
+          `Failed to remove permission ${p} from role ${roleSlug} in org ${args.workosOrgId}:`,
+          err,
+        );
       }
     }
 
@@ -161,9 +212,11 @@ export const syncOrganizationRolePermissionsAction = internalAction({
           { permissionSlug: p },
         );
       } catch (err) {
-        console.error(`Failed to add permission ${p} to role ${roleSlug} in org ${args.workosOrgId}:`, err);
+        console.error(
+          `Failed to add permission ${p} to role ${roleSlug} in org ${args.workosOrgId}:`,
+          err,
+        );
       }
     }
   },
 });
-

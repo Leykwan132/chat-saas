@@ -1,9 +1,10 @@
+"use node";
+
 import { Permission } from "../../shared/permissions";
-("use node");
 
 import { v } from "convex/values";
 import { action, internalAction } from "../_generated/server";
-import { internal } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 import { assertConversationVisibleForAction } from "../conversationVisibility";
 import { getAuthContext } from "../authUtils";
 import {
@@ -59,6 +60,10 @@ export const sendReply = action({
       throw new Error("Not a channel conversation");
     }
 
+    const access = await ctx.runQuery(api.teamAccess.getCurrentUserAccess, {});
+    const preserveAiAssignment = !access?.permissions.includes(
+      Permission.CHATS_TAKEOVER,
+    );
     const readyUploads =
       clientIds.length > 0
         ? await ctx.runMutation(
@@ -113,6 +118,7 @@ export const sendReply = action({
           authorUserId: userId,
           externalId: textResult.externalId,
           images: persistImages,
+          preserveAiAssignment,
           clientIds,
         },
       );
@@ -145,6 +151,7 @@ export const sendReply = action({
         authorUserId: userId,
         externalId: result.externalId,
         images: persistImages,
+        preserveAiAssignment,
       },
     );
     await enqueueMetaMarkSeenIfRead(ctx, args.conversationId, persistResult);
