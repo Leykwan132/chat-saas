@@ -50,10 +50,14 @@ export type ServerOwnedWhatsAppSignupDependencies = {
   now(): number;
 };
 
+export type WhatsAppSignupResult =
+  | { status: "syncing" }
+  | { status: "error"; message: string };
+
 export async function runServerOwnedWhatsAppSignup(
   input: CompletionInput,
   dependencies: ServerOwnedWhatsAppSignupDependencies,
-): Promise<{ status: "syncing" }> {
+): Promise<WhatsAppSignupResult> {
   let failedStage = "initialization";
   try {
     failedStage = "code_exchange";
@@ -135,12 +139,16 @@ export async function runServerOwnedWhatsAppSignup(
     dependencies.reportStage("signup_completed", { channelId });
     return { status: "syncing" };
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const details = error instanceof Error ? error.message : String(error);
+    const message = details
+      .replace(/^Uncaught Error:\s*/, "")
+      .split(/\n\s+at\s/)[0]
+      .trim();
     dependencies.reportStage("signup_failed", {
       failedStage,
-      error: message,
+      error: details,
     });
     await dependencies.recordFailure(message);
-    throw error;
+    return { status: "error", message };
   }
 }

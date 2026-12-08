@@ -1,12 +1,9 @@
-import { CheckCircle2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-} from '@/components/ui/dialog';
-import { Spinner } from '@/components/ui/spinner';
-import { WhatsAppConnectionErrorContent } from '@/components/channels/WhatsAppConnectionFeedback';
-import { useWhatsAppConnectionFlow } from '@/hooks/useWhatsAppConnectionFlow';
+import { CheckCircle2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Spinner } from "@/components/ui/spinner";
+import { WhatsAppConnectionErrorContent } from "@/components/channels/WhatsAppConnectionFeedback";
+import { useWhatsAppConnectionFlow } from "@/hooks/useWhatsAppConnectionFlow";
 
 type ConnectWhatsAppButtonProps = {
   onConnected?: () => void;
@@ -29,17 +26,27 @@ export function ConnectWhatsAppButton({
     handleDialogOpenChange,
   } = useWhatsAppConnectionFlow({ onConnected });
 
-  if (!forceAllowConnect && whatsappChannel?.status === 'connected') {
+  const connectionErrorDialog = (
+    <ConnectionErrorDialog
+      dialogState={dialogState}
+      onOpenChange={handleDialogOpenChange}
+    />
+  );
+
+  if (!forceAllowConnect && whatsappChannel?.status === "connected") {
     return (
-      <Button type="button" variant="outline" disabled>
-        <CheckCircle2 className="size-4" />
-        Connected
-      </Button>
+      <>
+        <Button type="button" variant="outline" disabled>
+          <CheckCircle2 className="size-4" />
+          Connected
+        </Button>
+        {connectionErrorDialog}
+      </>
     );
   }
 
   if (children) {
-    const isConnecting = busy || dialogState.kind === 'connecting';
+    const isConnecting = busy || dialogState.kind === "connecting";
     return (
       <>
         <button
@@ -48,10 +55,10 @@ export function ConnectWhatsAppButton({
           disabled={isConnecting || disabled}
           className={`group relative size-36 flex flex-col items-center justify-center gap-3 rounded-lg border border-border bg-card p-3 text-center transition-all shadow-sm focus:outline-none ${
             isConnecting
-              ? 'cursor-wait'
+              ? "cursor-wait"
               : busy || disabled
-                ? 'opacity-40 cursor-not-allowed'
-                : 'hover:border-foreground/20 hover:bg-muted/30 cursor-pointer'
+                ? "opacity-40 cursor-not-allowed"
+                : "hover:border-foreground/20 hover:bg-muted/30 cursor-pointer"
           }`}
         >
           {isConnecting ? (
@@ -60,10 +67,7 @@ export function ConnectWhatsAppButton({
             children
           )}
         </button>
-        <ConnectionErrorDialog
-          dialogState={dialogState}
-          onOpenChange={handleDialogOpenChange}
-        />
+        {connectionErrorDialog}
       </>
     );
   }
@@ -78,20 +82,17 @@ export function ConnectWhatsAppButton({
           onClick={launchSignup}
           disabled={busy}
         >
-          {busy && dialogState.kind === 'closed' ? (
+          {busy && dialogState.kind === "closed" ? (
             <>
               <Spinner className="size-3" />
               Connect
             </>
           ) : (
-            'Connect'
+            "Connect"
           )}
         </Button>
       </div>
-      <ConnectionErrorDialog
-        dialogState={dialogState}
-        onOpenChange={handleDialogOpenChange}
-      />
+      {connectionErrorDialog}
     </>
   );
 }
@@ -100,13 +101,13 @@ function ConnectionErrorDialog({
   dialogState,
   onOpenChange,
 }: {
-  dialogState: ReturnType<typeof useWhatsAppConnectionFlow>['dialogState'];
+  dialogState: ReturnType<typeof useWhatsAppConnectionFlow>["dialogState"];
   onOpenChange: (open: boolean) => void;
 }) {
   return (
-    <Dialog open={dialogState.kind === 'error'} onOpenChange={onOpenChange}>
+    <Dialog open={dialogState.kind === "error"} onOpenChange={onOpenChange}>
       <DialogContent>
-        {dialogState.kind === 'error' ? (
+        {dialogState.kind === "error" ? (
           <WhatsAppConnectionErrorContent message={dialogState.message} />
         ) : null}
       </DialogContent>

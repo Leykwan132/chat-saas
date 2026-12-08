@@ -8,7 +8,10 @@ import {
   createWhatsAppMetaSignupClient,
   selectFirstMetaAppCredentials,
 } from "./whatsappMetaSignup";
-import { runServerOwnedWhatsAppSignup } from "./whatsappSignupOrchestration";
+import {
+  runServerOwnedWhatsAppSignup,
+  type WhatsAppSignupResult,
+} from "./whatsappSignupOrchestration";
 export {
   runServerOwnedWhatsAppSignup,
   type ServerOwnedWhatsAppSignupDependencies,
@@ -20,7 +23,7 @@ export async function completeWhatsAppSignup(
     code: string;
     attemptId: Id<"whatsappConnectionAttempts">;
   },
-): Promise<{ status: "syncing" }> {
+): Promise<WhatsAppSignupResult> {
   const startedAt = Date.now();
   console.log("[whatsapp-connect]:completeSignup", "received", {
     attemptId: args.attemptId,
@@ -65,6 +68,12 @@ export async function completeWhatsAppSignup(
     agentId: attempt.agentId,
   });
 
+  const failAttempt = async (message: string) => {
+    await ctx.runMutation(
+      internal.whatsappEmbeddedSignup.internalUpdateConnectionAttempt,
+      { attemptId: args.attemptId, status: "error", lastError: message },
+    );
+  };
   let credentials: { appId: string; appSecret: string };
   try {
     credentials = selectFirstMetaAppCredentials({
@@ -72,11 +81,13 @@ export async function completeWhatsAppSignup(
       appSecrets: process.env.META_APP_SECRET,
     });
   } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
     console.error("[whatsapp-connect]:completeSignup", "credentials_invalid", {
       attemptId: args.attemptId,
-      error: error instanceof Error ? error.message : String(error),
+      error: message,
     });
-    throw error;
+    await failAttempt(message);
+    return { status: "error", message };
   }
   const client = createWhatsAppMetaSignupClient({
     ...credentials,
@@ -153,12 +164,15 @@ export async function completeWhatsAppSignup(
           ...(channel.tokenExpiresAt !== undefined
             ? { tokenExpiresAt: channel.tokenExpiresAt }
             : {}),
-          ...(channel.agentId !== undefined ? { agentId: channel.agentId } : {}),
+          ...(channel.agentId !== undefined
+            ? { agentId: channel.agentId }
+            : {}),
         });
       },
       startSync: async (channelId) => {
         await ctx.runMutation(
-          internal.whatsappEmbeddedSignup.internalStartCoexistenceSyncForChannel,
+          internal.whatsappEmbeddedSignup
+            .internalStartCoexistenceSyncForChannel,
           { channelId, attemptId: args.attemptId },
         );
         await whatsappSyncPool.enqueueAction(
@@ -168,19 +182,30 @@ export async function completeWhatsAppSignup(
         );
       },
       recordFailure: async (error) => {
+        await failAttempt(error);
         if (pendingChannelStarted && discoveredPhoneNumberId !== undefined) {
-          await ctx.runMutation(internal.channels.internalRecordError, {
-            orgId: channelOrgId,
-            service: "whatsapp",
-            error,
-            connectedByUserId: userId,
-            phoneNumberId: discoveredPhoneNumberId,
-          });
+          try {
+            await ctx.runMutation(internal.channels.internalRecordError, {
+              orgId: channelOrgId,
+              service: "whatsapp",
+              error,
+              connectedByUserId: userId,
+              phoneNumberId: discoveredPhoneNumberId,
+            });
+          } catch (channelError) {
+            console.error(
+              "[whatsapp-connect]:completeSignup",
+              "channel_error_recording_failed",
+              {
+                attemptId: args.attemptId,
+                error:
+                  channelError instanceof Error
+                    ? channelError.message
+                    : String(channelError),
+              },
+            );
+          }
         }
-        await ctx.runMutation(
-          internal.whatsappEmbeddedSignup.internalUpdateConnectionAttempt,
-          { attemptId: args.attemptId, status: "error", lastError: error },
-        );
       },
       reportStage: (stage, data) => {
         const details = { attemptId: args.attemptId, ...data };
@@ -196,6 +221,7 @@ export async function completeWhatsAppSignup(
 
   console.log("[whatsapp-connect]:completeSignup", "completed", {
     attemptId: args.attemptId,
+    status: result.status,
     durationMs: Date.now() - startedAt,
   });
   return result;

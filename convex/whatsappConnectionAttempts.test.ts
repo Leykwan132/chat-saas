@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { convexTest } from "convex-test";
 import { expect, test } from "vitest";
-import { api } from "./_generated/api";
+import { api, internal } from "./_generated/api";
 import schema from "./schema";
 
 const modules = import.meta.glob("./**/*.ts");
@@ -46,6 +46,42 @@ test("beginConnectionAttempt creates an attempt without client agent context", a
   expect(attempt?.phoneNumberId).toBeUndefined();
 });
 
+test("a failed attempt cannot advance and allows a new attempt", async () => {
+  const { t, authed } = await createAuthenticatedFixture("user-owner");
+  const attemptId = await authed.mutation(
+    api.whatsappEmbeddedSignup.beginConnectionAttempt,
+    {},
+  );
+  await t.mutation(
+    internal.whatsappEmbeddedSignup.internalUpdateConnectionAttempt,
+    {
+      attemptId,
+      status: "error",
+      lastError:
+        "This WhatsApp phone number is already connected to another workspace.",
+    },
+  );
+
+  await expect(
+    t.mutation(
+      internal.whatsappEmbeddedSignup.internalUpdateConnectionAttempt,
+      {
+        attemptId,
+        status: "token_ready",
+      },
+    ),
+  ).rejects.toThrow("This connection attempt is no longer active.");
+  expect(await t.run(async (ctx) => await ctx.db.get(attemptId))).toMatchObject(
+    { status: "error" },
+  );
+  expect(
+    await authed.mutation(
+      api.whatsappEmbeddedSignup.beginConnectionAttempt,
+      {},
+    ),
+  ).not.toBe(attemptId);
+});
+
 test("beginConnectionAttempt persists the initiating workspace agent", async () => {
   const { t, authed, agentId } = await createAuthenticatedFixture("user-owner");
 
@@ -54,9 +90,11 @@ test("beginConnectionAttempt persists the initiating workspace agent", async () 
     { agentId },
   );
 
-  expect(await t.run(async (ctx) => await ctx.db.get(attemptId))).toMatchObject({
-    agentId,
-  });
+  expect(await t.run(async (ctx) => await ctx.db.get(attemptId))).toMatchObject(
+    {
+      agentId,
+    },
+  );
 });
 
 test("beginConnectionAttempt rejects a second open attempt", async () => {
