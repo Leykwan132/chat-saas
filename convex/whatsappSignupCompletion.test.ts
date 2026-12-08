@@ -151,7 +151,10 @@ test("does not create a channel when Meta asset discovery fails", async () => {
       },
       dependencies,
     ),
-  ).rejects.toThrow("No WhatsApp Business Account was authorized.");
+  ).resolves.toEqual({
+    status: "error",
+    message: "No WhatsApp Business Account was authorized.",
+  });
 
   expect(state.channel).toBeUndefined();
   expect(state.error).toBe("No WhatsApp Business Account was authorized.");
@@ -167,4 +170,37 @@ test("does not create a channel when Meta asset discovery fails", async () => {
       error: "No WhatsApp Business Account was authorized.",
     },
   });
+});
+
+test("records a clean terminal failure when another workspace owns the number", async () => {
+  const { state, dependencies } = createCompletionFixture();
+  const message =
+    "This WhatsApp phone number is already connected to another workspace.";
+  dependencies.startPendingChannel = async () => {
+    state.events.push("pending:rejected");
+    throw new Error(
+      `Uncaught Error: ${message}\n    at handler (../convex/channels.ts:486:8)\n`,
+    );
+  };
+
+  await expect(
+    runServerOwnedWhatsAppSignup(
+      {
+        code: "oauth-code",
+        orgId: "org-123",
+        userId: "user-123",
+        attemptId: "attempt-123" as Id<"whatsappConnectionAttempts">,
+      },
+      dependencies,
+    ),
+  ).resolves.toEqual({ status: "error", message });
+
+  expect(state.error).toBe(message);
+  expect(state.events).toEqual([
+    "exchange:oauth-code",
+    "discover:business-token",
+    "attempt:signup_finished",
+    "pending:rejected",
+    "failure",
+  ]);
 });

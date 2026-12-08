@@ -1,5 +1,11 @@
 import { v } from "convex/values";
-import { action, internalMutation, internalQuery, mutation, query } from "./_generated/server";
+import {
+  action,
+  internalMutation,
+  internalQuery,
+  mutation,
+  query,
+} from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { getAuthContext, resolveChannelOrgId } from "./authUtils";
 import {
@@ -84,7 +90,10 @@ export const cancelConnectionAttempt = mutation({
     if (attempt.connectedByUserId !== userId) {
       throw new Error("Not allowed to cancel this connection attempt.");
     }
-    if (!isOpenWhatsAppConnectionAttempt(attempt) && attempt.status !== "error") {
+    if (
+      !isOpenWhatsAppConnectionAttempt(attempt) &&
+      attempt.status !== "error"
+    ) {
       throw new Error("This connection attempt is no longer active.");
     }
     await ctx.db.patch(args.attemptId, {
@@ -140,13 +149,15 @@ export const internalUpdateConnectionAttempt = internalMutation({
     partnerAppInstalledAt: v.optional(v.number()),
     syncStartedAt: v.optional(v.number()),
   },
+  returns: v.null(),
   handler: async (ctx, args) => {
     const attempt = await ctx.db.get(args.attemptId);
     if (attempt === null) {
-      console.warn("[whatsapp-connect]:updateAttempt", "not_found", {
-        attemptId: args.attemptId,
-      });
-      return;
+      throw new Error("Connection attempt not found.");
+    }
+    if (!isOpenWhatsAppConnectionAttempt(attempt)) {
+      if (args.status === "error") return null;
+      throw new Error("This connection attempt is no longer active.");
     }
     await ctx.db.patch(args.attemptId, {
       ...(args.wabaId !== undefined ? { wabaId: args.wabaId } : {}),
@@ -174,6 +185,7 @@ export const internalUpdateConnectionAttempt = internalMutation({
       channelId: args.channelId,
       hasError: args.lastError !== undefined,
     });
+    return null;
   },
 });
 
@@ -220,6 +232,10 @@ export const completeSignup = action({
     code: v.string(),
     attemptId: v.id("whatsappConnectionAttempts"),
   },
+  returns: v.union(
+    v.object({ status: v.literal("syncing") }),
+    v.object({ status: v.literal("error"), message: v.string() }),
+  ),
   handler: completeWhatsAppSignup,
 });
 
