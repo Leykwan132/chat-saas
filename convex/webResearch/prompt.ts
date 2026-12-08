@@ -168,5 +168,5 @@ The Acme Clinic website says parking is available in the basement of the Bangsar
 - The Acme Clinic emergency appointment duration is not stated.
 `.trim();
 
-export const WEB_RESEARCH_MODEL = "perplexity/deepseek-v4-flash-0731";
+export const WEB_RESEARCH_MODEL = "openai/gpt-6-luna";
 export const WEB_RESEARCH_MAX_STEPS = 5;
