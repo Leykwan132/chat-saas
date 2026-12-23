@@ -43,8 +43,8 @@ export const MODEL_PRICING: Record<string, ModelPricingEntry> = {
     requiredPlan: "starter",
     labels: ["advanced", "latest"],
   },
-  "meta/muse-spark-1.3-contributor": {
-    label: "Meta Muse Spark 1.3 Contributor",
+  "meta/muse-ember-1.1": {
+    label: "Meta Muse Ember 1.1",
     creditCost: 1,
     enabled: true,
     provider: "openrouter",
@@ -149,7 +149,10 @@ export const listEnabled = query({
 
     return models.map((model) => ({
       ...model,
-      accessible: activePlan === undefined ? true : checkModelAccess(activePlan, model.value),
+      accessible:
+        activePlan === undefined
+          ? true
+          : checkModelAccess(activePlan, model.value),
     }));
   },
 });
