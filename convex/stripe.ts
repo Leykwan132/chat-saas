@@ -1,16 +1,16 @@
+import {
+  subscriptionSnapshot,
+  readSubscriptionVersion,
+  commitSubscription,
+} from "./stripeSubscriptionSync";
 import { action, internalMutation, internalQuery } from "./_generated/server";
 import { components, internal } from "./_generated/api";
 import { StripeSubscriptions } from "@convex-dev/stripe";
 import { v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
 import { getBillingWorkosUserId } from "./billingScope";
-import {
-  buildTopUpLabel,
-  insertCreditLog,
-} from "./creditLogs";
-import {
-  createTopUpEntry,
-} from "./creditEntries";
+import { buildTopUpLabel, insertCreditLog } from "./creditLogs";
+import { createTopUpEntry } from "./creditEntries";
 import { snapshotUserCredit } from "./creditPeriodPool";
 import { teamDeletionRequestResultValidator } from "./teamDeletion/request";
 import { getTeamByWorkosOrgId } from "./teamHelpers";
@@ -49,8 +49,7 @@ export const createCheckout = action({
     orgId: v.optional(v.union(v.string(), v.null())),
     cancelPath: v.optional(v.string()),
   },
-  handler: async (ctx, args) =>
-    await createCheckoutForBillingUser(ctx, args),
+  handler: async (ctx, args) => await createCheckoutForBillingUser(ctx, args),
 });
 
 export const createPortal = action({
@@ -58,8 +57,7 @@ export const createPortal = action({
     orgId: v.optional(v.union(v.string(), v.null())),
     returnPath: v.optional(v.string()),
   },
-  handler: async (ctx, args) =>
-    await createPortalForBillingUser(ctx, args),
+  handler: async (ctx, args) => await createPortalForBillingUser(ctx, args),
 });
 
 export const syncBillingWithStripe = action({
@@ -99,8 +97,6 @@ export const syncBillingWithStripe = action({
   },
 });
 
-
-
 export const internalGetUser = internalQuery({
   args: { userId: v.string() },
   handler: async (ctx, args) => {
@@ -121,8 +117,7 @@ export const handleSubscriptionUpdatedInternal = internalMutation({
     orgId: v.string(),
   },
   returns: v.null(),
-  handler: async (ctx, args) =>
-    await handleSubscriptionUpdated(ctx, args),
+  handler: async (ctx, args) => await handleSubscriptionUpdated(ctx, args),
 });
 
 export const handleSubscriptionDeletedInternal = internalMutation({
@@ -131,8 +126,7 @@ export const handleSubscriptionDeletedInternal = internalMutation({
     orgId: v.string(),
   },
   returns: teamDeletionRequestResultValidator,
-  handler: async (ctx, args) =>
-    await handleSubscriptionDeleted(ctx, args),
+  handler: async (ctx, args) => await handleSubscriptionDeleted(ctx, args),
 });
 
 export const handlePaymentIntentSucceededInternal = internalMutation({
@@ -260,4 +254,14 @@ export const createStripeCustomer = action({
 
     return { success: true };
   },
+});
+
+export const subscriptionVersion = internalQuery({
+  args: { subscriptionId: v.string() },
+  handler: async (ctx, { subscriptionId }) =>
+    (await readSubscriptionVersion(ctx, subscriptionId))?.version ?? 0,
+});
+export const applySubscriptionSnapshot = internalMutation({
+  args: subscriptionSnapshot,
+  handler: commitSubscription,
 });
