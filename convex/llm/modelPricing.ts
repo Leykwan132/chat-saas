@@ -43,8 +43,8 @@ export const MODEL_PRICING: Record<string, ModelPricingEntry> = {
     requiredPlan: "starter",
     labels: ["advanced", "latest"],
   },
-  "meta/muse-spark-1.3-contributor": {
-    label: "Meta Muse Spark 1.3 Contributor",
+  "meta/muse-ember-1.1": {
+    label: "Meta Muse Ember 1.1",
     creditCost: 1,
     enabled: true,
     provider: "openrouter",
@@ -53,8 +53,8 @@ export const MODEL_PRICING: Record<string, ModelPricingEntry> = {
     requiredPlan: "free",
     labels: ["advanced", "latest"],
   },
-  "deepseek/deepseek-v4-flash": {
-    label: "DeepSeek V4 Flash",
+  "deepseek/deepseek-v4.1-flash-1214": {
+    label: "DeepSeek V4.1 Flash 1214",
     creditCost: 1,
     enabled: true,
     provider: "openrouter",
@@ -86,7 +86,7 @@ export const MODEL_PRICING: Record<string, ModelPricingEntry> = {
   },
 };
 
-export const DEFAULT_OPENROUTER_MODEL = "deepseek/deepseek-v4-flash";
+export const DEFAULT_OPENROUTER_MODEL = "deepseek/deepseek-v4.1-flash-1214";
 
 export function getModelPricing(modelId: string): ModelPricingEntry | null {
   const entry = MODEL_PRICING[modelId];
@@ -149,7 +149,10 @@ export const listEnabled = query({
 
     return models.map((model) => ({
       ...model,
-      accessible: activePlan === undefined ? true : checkModelAccess(activePlan, model.value),
+      accessible:
+        activePlan === undefined
+          ? true
+          : checkModelAccess(activePlan, model.value),
     }));
   },
 });

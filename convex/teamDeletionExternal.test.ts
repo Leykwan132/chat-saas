@@ -14,28 +14,45 @@ const modules = import.meta.glob("./**/*.ts");
 const originalOpenRouterApiKey = process.env.OPEN_ROUTER_API;
 
 const agentModules = {
-  apiKeys: () => import("../node_modules/@convex-dev/agent/dist/component/apiKeys.js"),
-  files: () => import("../node_modules/@convex-dev/agent/dist/component/files.js"),
-  messages: () => import("../node_modules/@convex-dev/agent/dist/component/messages.js"),
-  streams: () => import("../node_modules/@convex-dev/agent/dist/component/streams.js"),
-  threads: () => import("../node_modules/@convex-dev/agent/dist/component/threads.js"),
-  users: () => import("../node_modules/@convex-dev/agent/dist/component/users.js"),
+  apiKeys: () =>
+    import("../node_modules/@convex-dev/agent/dist/component/apiKeys.js"),
+  files: () =>
+    import("../node_modules/@convex-dev/agent/dist/component/files.js"),
+  messages: () =>
+    import("../node_modules/@convex-dev/agent/dist/component/messages.js"),
+  streams: () =>
+    import("../node_modules/@convex-dev/agent/dist/component/streams.js"),
+  threads: () =>
+    import("../node_modules/@convex-dev/agent/dist/component/threads.js"),
+  users: () =>
+    import("../node_modules/@convex-dev/agent/dist/component/users.js"),
   "_generated/server": () =>
     import("../node_modules/@convex-dev/agent/dist/component/_generated/server.js"),
 };
 
 const workpoolModules = {
-  complete: () => import("../node_modules/@convex-dev/workpool/dist/component/complete.js"),
-  config: () => import("../node_modules/@convex-dev/workpool/dist/component/config.js"),
-  crons: () => import("../node_modules/@convex-dev/workpool/dist/component/crons.js"),
-  danger: () => import("../node_modules/@convex-dev/workpool/dist/component/danger.js"),
-  kick: () => import("../node_modules/@convex-dev/workpool/dist/component/kick.js"),
-  lib: () => import("../node_modules/@convex-dev/workpool/dist/component/lib.js"),
-  logging: () => import("../node_modules/@convex-dev/workpool/dist/component/logging.js"),
-  loop: () => import("../node_modules/@convex-dev/workpool/dist/component/loop.js"),
-  recovery: () => import("../node_modules/@convex-dev/workpool/dist/component/recovery.js"),
-  stats: () => import("../node_modules/@convex-dev/workpool/dist/component/stats.js"),
-  worker: () => import("../node_modules/@convex-dev/workpool/dist/component/worker.js"),
+  complete: () =>
+    import("../node_modules/@convex-dev/workpool/dist/component/complete.js"),
+  config: () =>
+    import("../node_modules/@convex-dev/workpool/dist/component/config.js"),
+  crons: () =>
+    import("../node_modules/@convex-dev/workpool/dist/component/crons.js"),
+  danger: () =>
+    import("../node_modules/@convex-dev/workpool/dist/component/danger.js"),
+  kick: () =>
+    import("../node_modules/@convex-dev/workpool/dist/component/kick.js"),
+  lib: () =>
+    import("../node_modules/@convex-dev/workpool/dist/component/lib.js"),
+  logging: () =>
+    import("../node_modules/@convex-dev/workpool/dist/component/logging.js"),
+  loop: () =>
+    import("../node_modules/@convex-dev/workpool/dist/component/loop.js"),
+  recovery: () =>
+    import("../node_modules/@convex-dev/workpool/dist/component/recovery.js"),
+  stats: () =>
+    import("../node_modules/@convex-dev/workpool/dist/component/stats.js"),
+  worker: () =>
+    import("../node_modules/@convex-dev/workpool/dist/component/worker.js"),
   "_generated/server": () =>
     import("../node_modules/@convex-dev/workpool/dist/component/_generated/server.js"),
 };
@@ -43,11 +60,7 @@ const workpoolModules = {
 function initExternalTest() {
   const t = convexTest(schema, modules);
   t.registerComponent("agent", agentSchema, agentModules);
-  t.registerComponent(
-    "teamDeletionWorkpool",
-    workpoolSchema,
-    workpoolModules,
-  );
+  t.registerComponent("teamDeletionWorkpool", workpoolSchema, workpoolModules);
   return t;
 }
 
@@ -105,7 +118,7 @@ test("waits for Agent component thread deletion before advancing", async () => {
     const agentId = await ctx.db.insert("agents", {
       name: "Agent",
       provider: "openrouter",
-      model: "deepseek/deepseek-v4-flash",
+      model: "deepseek/deepseek-v4.1-flash-1214",
       systemPrompt: "Test",
       templateKey: "blank",
       fileSize: 0,
@@ -148,9 +161,11 @@ test("waits for Agent component thread deletion before advancing", async () => {
 });
 
 test("disconnects Meta subscriptions with the retained channel token", async () => {
-  const fetchMock = vi.fn().mockResolvedValue(
-    new Response(JSON.stringify({ success: true }), { status: 200 }),
-  );
+  const fetchMock = vi
+    .fn()
+    .mockResolvedValue(
+      new Response(JSON.stringify({ success: true }), { status: 200 }),
+    );
   vi.stubGlobal("fetch", fetchMock);
 
   await disconnectMetaChannel({
@@ -218,10 +233,9 @@ test("channel credentials remain until explicit provider cleanup succeeds", asyn
     expect(channel?.accessToken).toBe("secret");
   });
 
-  await t.mutation(
-    internal.teamDeletion.externalState.clearChannelCredential,
-    { channelId: fixture.channelId },
-  );
+  await t.mutation(internal.teamDeletion.externalState.clearChannelCredential, {
+    channelId: fixture.channelId,
+  });
   await t.run(async (ctx) => {
     const channel = await ctx.db.get(fixture.channelId);
     expect(channel?.status).toBe("disconnected");
@@ -252,22 +266,16 @@ test("phase recording is idempotent and advances in order", async () => {
     });
   });
 
-  await t.mutation(
-    internal.teamDeletion.worker.recordPhaseResult,
-    {
-      jobId,
-      expectedPhase: "stopWork",
-      done: true,
-    },
-  );
-  await t.mutation(
-    internal.teamDeletion.worker.recordPhaseResult,
-    {
-      jobId,
-      expectedPhase: "stopWork",
-      done: true,
-    },
-  );
+  await t.mutation(internal.teamDeletion.worker.recordPhaseResult, {
+    jobId,
+    expectedPhase: "stopWork",
+    done: true,
+  });
+  await t.mutation(internal.teamDeletion.worker.recordPhaseResult, {
+    jobId,
+    expectedPhase: "stopWork",
+    done: true,
+  });
   await t.run(async (ctx) => {
     expect((await ctx.db.get(jobId))?.phase).toBe("disconnectChannels");
   });

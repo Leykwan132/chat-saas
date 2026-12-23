@@ -38,7 +38,11 @@ test("plans expose the approved prices and monthly credits", () => {
     free: 300,
     starter: { priceMonthlyRm: 79, priceAnnualRm: 760, monthlyCredits: 2000 },
     growth: { priceMonthlyRm: 299, priceAnnualRm: 2870, monthlyCredits: 8000 },
-    business: { priceMonthlyRm: 499, priceAnnualRm: 5390, monthlyCredits: 20000 },
+    business: {
+      priceMonthlyRm: 499,
+      priceAnnualRm: 5390,
+      monthlyCredits: 20000,
+    },
   });
 });
 
@@ -74,7 +78,7 @@ test("Starter upgrade copy advertises current advanced models", () => {
   expect(advancedModels?.description).toContain("GPT-6 Luna");
   expect(advancedModels?.description).toContain("GPT-OSS 120B");
   expect(advancedModels?.description).toContain("MiMo V2.6 Pro");
-  expect(advancedModels?.description).toContain("Meta Muse Spark");
+  expect(advancedModels?.description).toContain("Meta Muse Ember 1.1");
   expect(advancedModels?.description).not.toContain("Nemotron");
   expect(advancedModels?.description).not.toContain("Qwen3.7 Flash");
   expect(advancedModels?.description).not.toContain("Gemini");

@@ -36,7 +36,7 @@ test("a created organization has its first credit period in the same transaction
       planKey: "growth",
       maxAgents: 3,
       monthlyCredits: 12345,
-      modelId: "deepseek/deepseek-v4-flash",
+      modelId: "deepseek/deepseek-v4.1-flash-1214",
     },
   );
 
@@ -54,5 +54,5 @@ test("a created organization has its first credit period in the same transaction
   expect(balance.remainingCredits).toBe(12345);
   expect(plan?.maxAgents).toBe(3);
   expect(plan?.monthlyCredits).toBe(12345);
-  expect(plan?.modelId).toBe("deepseek/deepseek-v4-flash");
+  expect(plan?.modelId).toBe("deepseek/deepseek-v4.1-flash-1214");
 });
