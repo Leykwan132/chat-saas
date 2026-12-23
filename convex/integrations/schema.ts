@@ -2,6 +2,10 @@ import { defineTable } from "convex/server";
 import { v } from "convex/values";
 
 export const integrationTables = {
+  stripeSubscriptionVersions: defineTable({
+    subscriptionId: v.string(),
+    version: v.number(),
+  }).index("by_subscription", ["subscriptionId"]),
   integrationConnections: defineTable({
     issuer: v.string(),
     subject: v.string(),
