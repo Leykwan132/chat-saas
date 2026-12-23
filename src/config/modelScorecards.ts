@@ -46,7 +46,7 @@ export const MODEL_SCORECARDS: Record<ModelScorecardId, ModelScorecard> = {
       "Collaborative drafting",
     ],
   },
-  "deepseek/deepseek-v4-flash": {
+  "deepseek/deepseek-v4.1-flash-1214": {
     overall: 4,
     metrics: { quality: 4, speed: 4, reasoning: 4, value: 4 },
     description:

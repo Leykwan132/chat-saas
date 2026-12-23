@@ -171,8 +171,12 @@ test("next-period monthly credits leave the current period alone", async () => {
   expect(plan?.pendingMaxAgents).toBeUndefined();
   expect(plan?.pendingMonthlyCredits).toBe(9000);
   expect(plan?.pendingMonthlyCreditsEffectiveAt).toBe(seeded.periodEnd);
-  expect(balance.period?.grantedCredits).toBe(PLAN_CATALOG.starter.monthlyCredits);
-  expect(balance.remainingCredits).toBe(PLAN_CATALOG.starter.monthlyCredits - 400);
+  expect(balance.period?.grantedCredits).toBe(
+    PLAN_CATALOG.starter.monthlyCredits,
+  );
+  expect(balance.remainingCredits).toBe(
+    PLAN_CATALOG.starter.monthlyCredits - 400,
+  );
 });
 
 test("partner model assignment updates existing organization agents", async () => {
@@ -236,7 +240,7 @@ test("partner model assignment updates existing organization agents", async () =
   await t.run((ctx) =>
     applyPartnerOrganizationEntitlements(ctx, {
       partnerOrganizationId: seeded.partnerOrganizationId,
-      modelId: "deepseek/deepseek-v4-flash",
+      modelId: "deepseek/deepseek-v4.1-flash-1214",
       actorUserId: seeded.userId,
     }),
   );
@@ -250,7 +254,7 @@ test("partner model assignment updates existing organization agents", async () =
       .unique(),
     agent: await ctx.db.get(seeded.agentId),
   }));
-  expect(plan?.modelId).toBe("deepseek/deepseek-v4-flash");
-  expect(agent?.model).toBe("deepseek/deepseek-v4-flash");
+  expect(plan?.modelId).toBe("deepseek/deepseek-v4.1-flash-1214");
+  expect(agent?.model).toBe("deepseek/deepseek-v4.1-flash-1214");
   expect(agent?.provider).toBe("openrouter");
 });

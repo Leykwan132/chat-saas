@@ -81,7 +81,7 @@ test("provides the approved recommended scenarios for every model", async () => 
       "Creative customer conversations",
       "Collaborative drafting",
     ],
-    "deepseek/deepseek-v4-flash": [
+    "deepseek/deepseek-v4.1-flash-1214": [
       "Everyday customer support",
       "Chinese and English conversations",
     ],

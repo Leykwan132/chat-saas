@@ -36,7 +36,7 @@ test("rejects non-positive partner limit values", () => {
 
 test("partner agent model falls back to the default until an override is set", () => {
   expect(resolvePartnerAgentModel(undefined)).toBe(DEFAULT_AGENT_MODEL);
-  expect(resolvePartnerAgentModel("deepseek/deepseek-v4-flash")).toBe(
-    "deepseek/deepseek-v4-flash",
+  expect(resolvePartnerAgentModel("deepseek/deepseek-v4.1-flash-1214")).toBe(
+    "deepseek/deepseek-v4.1-flash-1214",
   );
 });

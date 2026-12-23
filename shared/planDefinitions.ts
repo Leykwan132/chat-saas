@@ -71,7 +71,7 @@ export const ALL_CHANNELS_LABEL = "All channels";
 
 export const ADVANCED_PLAN_MODELS = [
   "ilmu-mini-v3.3",
-  "deepseek/deepseek-v4-flash",
+  "deepseek/deepseek-v4.1-flash-1214",
   "openai/gpt-oss-120b",
   "openai/gpt-6-luna",
   "xiaomi/mimo-v2.6-pro",
@@ -80,7 +80,7 @@ export const ADVANCED_PLAN_MODELS = [
 
 export const MODEL_DISPLAY_NAMES: Record<string, string> = {
   "ilmu-mini-v3.3": "Ilmu Mini V3.3",
-  "deepseek/deepseek-v4-flash": "DeepSeek V4 Flash",
+  "deepseek/deepseek-v4.1-flash-1214": "DeepSeek V4.1 Flash 1214",
   "openai/gpt-oss-120b": "OpenAI GPT-OSS 120B",
   "openai/gpt-6-luna": "OpenAI GPT-6 Luna",
   "xiaomi/mimo-v2.6-pro": "Xiaomi MiMo V2.6 Pro",

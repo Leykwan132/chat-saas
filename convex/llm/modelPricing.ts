@@ -53,8 +53,8 @@ export const MODEL_PRICING: Record<string, ModelPricingEntry> = {
     requiredPlan: "free",
     labels: ["advanced", "latest"],
   },
-  "deepseek/deepseek-v4-flash": {
-    label: "DeepSeek V4 Flash",
+  "deepseek/deepseek-v4.1-flash-1214": {
+    label: "DeepSeek V4.1 Flash 1214",
     creditCost: 1,
     enabled: true,
     provider: "openrouter",
@@ -86,7 +86,7 @@ export const MODEL_PRICING: Record<string, ModelPricingEntry> = {
   },
 };
 
-export const DEFAULT_OPENROUTER_MODEL = "deepseek/deepseek-v4-flash";
+export const DEFAULT_OPENROUTER_MODEL = "deepseek/deepseek-v4.1-flash-1214";
 
 export function getModelPricing(modelId: string): ModelPricingEntry | null {
   const entry = MODEL_PRICING[modelId];

@@ -85,22 +85,22 @@ test("Google Gemma models are not enabled or included in plan entitlements", () 
   expect(catalogModelIds).not.toContain("google/gemma-4-31b-it");
 });
 
-test("DeepSeek V4 Flash is the only popular model", () => {
+test("DeepSeek V4.1 Flash 1214 is the only popular model", () => {
   const popularModels = listEnabledModels().filter((entry) => entry.isPopular);
   const model = listEnabledModels().find(
-    (entry) => entry.value === "deepseek/deepseek-v4-flash",
+    (entry) => entry.value === "deepseek/deepseek-v4.1-flash-1214",
   );
 
   expect(model).toMatchObject({
-    label: "DeepSeek V4 Flash",
+    label: "DeepSeek V4.1 Flash 1214",
     requiredPlan: "starter",
     labels: ["advanced", "popular"],
     isPopular: true,
   });
   expect(popularModels.map((entry) => entry.value)).toEqual([
-    "deepseek/deepseek-v4-flash",
+    "deepseek/deepseek-v4.1-flash-1214",
   ]);
-  expect(plansWithModel("deepseek/deepseek-v4-flash")).toEqual([
+  expect(plansWithModel("deepseek/deepseek-v4.1-flash-1214")).toEqual([
     "starter",
     "growth",
     "business",

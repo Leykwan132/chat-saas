@@ -83,7 +83,7 @@ test("Agent Setup keeps model and trigger guidance focused", () => {
   );
   assert.ok(source.includes("Ilmu Mini V3.3"));
   assert.ok(source.includes("| Malay / Bahasa Melayu |"));
-  assert.ok(source.includes("DeepSeek V4 Flash"));
+  assert.ok(source.includes("DeepSeek V4.1 Flash 1214"));
   assert.ok(source.includes("| Chinese / Mandarin |"));
   assert.equal(source.includes("Google Gemini 3.1 Flash Lite"), false);
   assert.ok(source.includes("| English |"));

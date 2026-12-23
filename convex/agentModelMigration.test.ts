@@ -1,5 +1,7 @@
 import { expect, test } from "vitest";
 import {
+  getDeepSeekMigrationPatch,
+  getPartnerModelMigrationPatch,
   getMuseEmberMigrationPatch,
   getRetiredModelMigrationPatch,
 } from "./agentModelMigration";
@@ -12,7 +14,7 @@ test("migrates retired agents to the DeepSeek default", () => {
     "qwen/qwen3.7-flash",
   ]) {
     expect(getRetiredModelMigrationPatch({ model })).toEqual({
-      model: "deepseek/deepseek-v4-flash",
+      model: "deepseek/deepseek-v4.1-flash-1214",
       provider: "openrouter",
     });
   }
@@ -39,7 +41,9 @@ test("does not change agents on supported models", () => {
     getRetiredModelMigrationPatch({ model: "openai/gpt-6-luna" }),
   ).toBeUndefined();
   expect(
-    getRetiredModelMigrationPatch({ model: "deepseek/deepseek-v4-flash" }),
+    getRetiredModelMigrationPatch({
+      model: "deepseek/deepseek-v4.1-flash-1214",
+    }),
   ).toBeUndefined();
 });
 
@@ -53,4 +57,26 @@ test("only migrates Muse Spark Contributor agents once", () => {
     "qwen/qwen3.7-flash",
   ])
     expect(getMuseEmberMigrationPatch({ model })).toBeUndefined();
+});
+
+test("upgrades DeepSeek and keeps partner model selections aligned", () => {
+  const previous = "deepseek/deepseek-v4-flash";
+  const next = "deepseek/deepseek-v4.1-flash-1214";
+  expect(getDeepSeekMigrationPatch({ model: previous })).toEqual({
+    model: next,
+    provider: "openrouter",
+  });
+  expect(getPartnerModelMigrationPatch({ modelId: previous })).toEqual({
+    modelId: next,
+  });
+  expect(
+    getPartnerModelMigrationPatch({
+      modelId: "meta/muse-spark-1.3-contributor",
+    }),
+  ).toEqual({ modelId: "meta/muse-ember-1.1" });
+  for (const model of [next, "meta/muse-ember-1.1", "ilmu-mini-v3.3"]) {
+    expect(getDeepSeekMigrationPatch({ model })).toBeUndefined();
+    expect(getPartnerModelMigrationPatch({ modelId: model })).toBeUndefined();
+  }
+  expect(getPartnerModelMigrationPatch({})).toBeUndefined();
 });

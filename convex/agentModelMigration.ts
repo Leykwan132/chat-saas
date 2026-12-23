@@ -31,7 +31,7 @@ export function getRetiredModelMigrationPatch(agent: { model: string }) {
   }
 
   return {
-    model: "deepseek/deepseek-v4-flash",
+    model: "deepseek/deepseek-v4.1-flash-1214",
     provider: "openrouter" as const,
   };
 }
@@ -48,7 +48,7 @@ export const migrateQwenAgentModels = migrations.define({
   migrateOne: (_, agent) =>
     agent.model === "qwen/qwen3.7-flash"
       ? {
-          model: "deepseek/deepseek-v4-flash",
+          model: "deepseek/deepseek-v4.1-flash-1214",
           provider: "openrouter" as const,
         }
       : undefined,
@@ -75,4 +75,39 @@ export const migrateMuseEmber = migrations.define({
 
 export const runMigrateMuseEmber = migrations.runner(
   internal.agentModelMigration.migrateMuseEmber,
+);
+
+export function getDeepSeekMigrationPatch(agent: { model: string }) {
+  if (agent.model !== "deepseek/deepseek-v4-flash") return undefined;
+  return {
+    model: "deepseek/deepseek-v4.1-flash-1214",
+    provider: "openrouter" as const,
+  };
+}
+
+export function getPartnerModelMigrationPatch(plan: { modelId?: string }) {
+  if (!plan.modelId) return undefined;
+  const agent = { model: plan.modelId };
+  const patch =
+    getMuseEmberMigrationPatch(agent) ?? getDeepSeekMigrationPatch(agent);
+  return patch ? { modelId: patch.model } : undefined;
+}
+
+export const migrateDeepSeekFlash1214 = migrations.define({
+  table: "agents",
+  batchSize: 25,
+  migrateOne: (_, agent) => getDeepSeekMigrationPatch(agent),
+});
+
+export const migratePartnerModelSelections = migrations.define({
+  table: "whiteLabelPartnerOrganizationPlans",
+  batchSize: 25,
+  migrateOne: (_, plan) => getPartnerModelMigrationPatch(plan),
+});
+
+export const runMigrateDeepSeekFlash1214 = migrations.runner(
+  internal.agentModelMigration.migrateDeepSeekFlash1214,
+);
+export const runMigratePartnerModelSelections = migrations.runner(
+  internal.agentModelMigration.migratePartnerModelSelections,
 );
